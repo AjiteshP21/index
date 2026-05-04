@@ -1,0 +1,3170 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A&C Enterprise — CRM & Inventory Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel reading -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+                /* ══════════════════════════════════════════════════════
+           RESET + VARIABLES
+        ══════════════════════════════════════════════════════ */
+                *, *::before, *::after {
+                    box-sizing: border-box;
+                    margin: 0;
+                    padding: 0
+                }
+
+                html {
+                    font-size: 14px;
+                    -webkit-font-smoothing: antialiased
+                }
+
+                :root {
+                    --bg: #0a0c0f;
+                    --bg1: #111318;
+                    --bg2: #181c22;
+                    --bg3: #1f242d;
+                    --bg4: #252b36;
+                    --border: #2a313d;
+                    --border2: #333d4d;
+                    --text: #e8eaed;
+                    --text2: #9aa0ad;
+                    --text3: #5c6472;
+                    --accent: #3b82f6;
+                    --accent-h: #2563eb;
+                    --accent-s: rgba(59,130,246,.12);
+                    --green: #22c55e;
+                    --green-s: rgba(34,197,94,.1);
+                    --amber: #f59e0b;
+                    --amber-s: rgba(245,158,11,.1);
+                    --red: #ef4444;
+                    --red-s: rgba(239,68,68,.1);
+                    --purple: #a78bfa;
+                    --purple-s: rgba(167,139,250,.1);
+                    --orange: #f97316;
+                    --orange-s: rgba(249,115,22,.1);
+                    --teal: #14b8a6;
+                    --teal-s: rgba(20,184,166,.1);
+                    --mono: 'Geist Mono',monospace;
+                    --sans: 'Geist',system-ui,sans-serif;
+                    --r: 8px;
+                    --r2: 12px;
+                    --sidebar: 240px;
+                }
+
+                body {
+                    font-family: var(--sans);
+                    background: var(--bg);
+                    color: var(--text);
+                    min-height: 100vh;
+                    display: flex;
+                    overflow: hidden
+                }
+
+                input, select, textarea, button {
+                    font-family: var(--sans)
+                }
+
+                button {
+                    cursor: pointer;
+                    border: none;
+                    background: none
+                }
+
+                a {
+                    color: inherit;
+                    text-decoration: none
+                }
+
+                ul {
+                    list-style: none
+                }
+
+                ::-webkit-scrollbar {
+                    width: 4px;
+                    height: 4px
+                }
+
+                ::-webkit-scrollbar-track {
+                    background: transparent
+                }
+
+                ::-webkit-scrollbar-thumb {
+                    background: var(--border2);
+                    border-radius: 2px
+                }
+
+                ::selection {
+                    background: rgba(59,130,246,.2)
+                }
+
+                /* ══════════════════════════════════════════════════════
+           SIDEBAR
+        ══════════════════════════════════════════════════════ */
+                .sidebar {
+                    width: var(--sidebar);
+                    flex-shrink: 0;
+                    background: var(--bg1);
+                    border-right: 1px solid var(--border);
+                    display: flex;
+                    flex-direction: column;
+                    height: 100vh;
+                    position: sticky;
+                    top: 0;
+                    overflow: hidden;
+                    transition: width .25s ease;
+                    z-index: 100;
+                }
+
+                .sidebar-logo {
+                    padding: 20px 16px;
+                    border-bottom: 1px solid var(--border);
+                    display: flex;
+                    align-items: center;
+                    gap: 10px
+                }
+
+                .logo-mark {
+                    width: 32px;
+                    height: 32px;
+                    background: var(--accent);
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-family: var(--mono);
+                    font-size: .7rem;
+                    font-weight: 600;
+                    color: white;
+                    flex-shrink: 0
+                }
+
+                .logo-text {
+                    display: flex;
+                    flex-direction: column;
+                    min-width: 0
+                }
+
+                .logo-name {
+                    font-size: .85rem;
+                    font-weight: 600;
+                    color: var(--text);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis
+                }
+
+                .logo-tag {
+                    font-family: var(--mono);
+                    font-size: .6rem;
+                    color: var(--text3);
+                    white-space: nowrap
+                }
+
+                .sidebar-nav {
+                    flex: 1;
+                    padding: 12px 8px;
+                    overflow-y: auto;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px
+                }
+
+                .nav-section-label {
+                    font-family: var(--mono);
+                    font-size: .58rem;
+                    letter-spacing: .12em;
+                    text-transform: uppercase;
+                    color: var(--text3);
+                    padding: 8px 8px 4px;
+                    margin-top: 8px
+                }
+
+                .nav-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 8px 10px;
+                    border-radius: var(--r);
+                    cursor: pointer;
+                    transition: background .15s,color .15s;
+                    color: var(--text2);
+                    font-size: .82rem;
+                    font-weight: 500;
+                    position: relative;
+                    border: 1px solid transparent
+                }
+
+                    .nav-item:hover {
+                        background: var(--bg2);
+                        color: var(--text)
+                    }
+
+                    .nav-item.active {
+                        background: var(--accent-s);
+                        color: var(--accent);
+                        border-color: rgba(59,130,246,.2)
+                    }
+
+                    .nav-item .nav-icon {
+                        font-size: .95rem;
+                        flex-shrink: 0;
+                        width: 18px;
+                        text-align: center
+                    }
+
+                    .nav-item .nav-badge {
+                        margin-left: auto;
+                        font-family: var(--mono);
+                        font-size: .58rem;
+                        background: var(--accent);
+                        color: white;
+                        padding: 1px 6px;
+                        border-radius: 100px;
+                        min-width: 18px;
+                        text-align: center
+                    }
+
+                .sidebar-footer {
+                    padding: 12px 8px;
+                    border-top: 1px solid var(--border)
+                }
+
+                .sidebar-user {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 8px 10px;
+                    border-radius: var(--r);
+                    background: var(--bg2)
+                }
+
+                .user-avatar {
+                    width: 28px;
+                    height: 28px;
+                    background: linear-gradient(135deg,var(--accent),var(--purple));
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: .65rem;
+                    font-weight: 700;
+                    color: white;
+                    flex-shrink: 0
+                }
+
+                .user-name {
+                    font-size: .78rem;
+                    font-weight: 600;
+                    color: var(--text);
+                    flex: 1;
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap
+                }
+
+                .user-role {
+                    font-family: var(--mono);
+                    font-size: .6rem;
+                    color: var(--text3)
+                }
+
+                /* ══════════════════════════════════════════════════════
+           MAIN CONTENT
+        ══════════════════════════════════════════════════════ */
+                .main {
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: hidden;
+                    min-width: 0
+                }
+
+                .topbar {
+                    height: 56px;
+                    background: var(--bg1);
+                    border-bottom: 1px solid var(--border);
+                    display: flex;
+                    align-items: center;
+                    padding: 0 24px;
+                    gap: 16px;
+                    flex-shrink: 0
+                }
+
+                .topbar-title {
+                    font-size: 1rem;
+                    font-weight: 600;
+                    color: var(--text);
+                    flex: 1
+                }
+
+                .topbar-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px
+                }
+
+                .content {
+                    flex: 1;
+                    overflow-y: auto;
+                    padding: 24px
+                }
+
+                /* ══════════════════════════════════════════════════════
+           PAGES
+        ══════════════════════════════════════════════════════ */
+                .page {
+                    display: none
+                }
+
+                    .page.active {
+                        display: block
+                    }
+
+                /* ══════════════════════════════════════════════════════
+           UI COMPONENTS
+        ══════════════════════════════════════════════════════ */
+                /* Buttons */
+                .btn {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-family: var(--sans);
+                    font-size: .78rem;
+                    font-weight: 600;
+                    padding: 7px 14px;
+                    border-radius: var(--r);
+                    border: none;
+                    cursor: pointer;
+                    transition: all .15s;
+                    white-space: nowrap
+                }
+
+                .btn-primary {
+                    background: var(--accent);
+                    color: white
+                }
+
+                    .btn-primary:hover {
+                        background: var(--accent-h)
+                    }
+
+                .btn-ghost {
+                    background: transparent;
+                    color: var(--text2);
+                    border: 1px solid var(--border)
+                }
+
+                    .btn-ghost:hover {
+                        background: var(--bg3);
+                        color: var(--text);
+                        border-color: var(--border2)
+                    }
+
+                .btn-danger {
+                    background: var(--red-s);
+                    color: var(--red);
+                    border: 1px solid rgba(239,68,68,.2)
+                }
+
+                    .btn-danger:hover {
+                        background: var(--red);
+                        color: white
+                    }
+
+                .btn-success {
+                    background: var(--green-s);
+                    color: var(--green);
+                    border: 1px solid rgba(34,197,94,.2)
+                }
+
+                    .btn-success:hover {
+                        background: var(--green);
+                        color: white
+                    }
+
+                .btn-sm {
+                    padding: 5px 10px;
+                    font-size: .72rem;
+                    border-radius: 6px
+                }
+
+                .btn-lg {
+                    padding: 10px 20px;
+                    font-size: .85rem
+                }
+
+                .btn-icon {
+                    padding: 7px;
+                    border-radius: var(--r)
+                }
+
+                /* Cards */
+                .card {
+                    background: var(--bg1);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r2);
+                    padding: 20px
+                }
+
+                .card-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 16px
+                }
+
+                .card-title {
+                    font-size: .88rem;
+                    font-weight: 600;
+                    color: var(--text)
+                }
+
+                .card-sub {
+                    font-size: .75rem;
+                    color: var(--text3);
+                    margin-top: 2px
+                }
+
+                /* Metric cards */
+                .metric-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+                    gap: 16px;
+                    margin-bottom: 24px
+                }
+
+                .metric {
+                    background: var(--bg1);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r2);
+                    padding: 16px;
+                    position: relative;
+                    overflow: hidden;
+                    transition: border-color .2s
+                }
+
+                    .metric:hover {
+                        border-color: var(--border2)
+                    }
+
+                .metric-label {
+                    font-family: var(--mono);
+                    font-size: .62rem;
+                    letter-spacing: .1em;
+                    text-transform: uppercase;
+                    color: var(--text3);
+                    margin-bottom: 8px
+                }
+
+                .metric-value {
+                    font-size: 1.6rem;
+                    font-weight: 700;
+                    color: var(--text);
+                    line-height: 1;
+                    letter-spacing: -.02em
+                }
+
+                .metric-sub {
+                    font-size: .72rem;
+                    color: var(--text3);
+                    margin-top: 6px
+                }
+
+                .metric-icon {
+                    position: absolute;
+                    right: 16px;
+                    top: 16px;
+                    font-size: 1.4rem;
+                    opacity: .25
+                }
+
+                .metric-trend {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    font-family: var(--mono);
+                    font-size: .65rem;
+                    padding: 2px 7px;
+                    border-radius: 100px;
+                    margin-top: 8px
+                }
+
+                .trend-up {
+                    background: var(--green-s);
+                    color: var(--green)
+                }
+
+                .trend-dn {
+                    background: var(--red-s);
+                    color: var(--red)
+                }
+
+                /* Tables */
+                .table-wrap {
+                    overflow-x: auto;
+                    border-radius: var(--r2);
+                    border: 1px solid var(--border)
+                }
+
+                .table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: .78rem
+                }
+
+                    .table th {
+                        background: var(--bg2);
+                        padding: 10px 14px;
+                        text-align: left;
+                        font-family: var(--mono);
+                        font-size: .62rem;
+                        letter-spacing: .08em;
+                        text-transform: uppercase;
+                        color: var(--text3);
+                        font-weight: 500;
+                        white-space: nowrap;
+                        border-bottom: 1px solid var(--border)
+                    }
+
+                    .table td {
+                        padding: 10px 14px;
+                        border-bottom: 1px solid var(--border);
+                        color: var(--text2);
+                        vertical-align: middle
+                    }
+
+                    .table tr:last-child td {
+                        border-bottom: none
+                    }
+
+                    .table tr:hover td {
+                        background: var(--bg2);
+                        color: var(--text)
+                    }
+
+                    .table td.bold {
+                        font-weight: 600;
+                        color: var(--text)
+                    }
+
+                /* Badges */
+                .badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    font-family: var(--mono);
+                    font-size: .6rem;
+                    letter-spacing: .06em;
+                    text-transform: uppercase;
+                    padding: 3px 8px;
+                    border-radius: 100px;
+                    font-weight: 500
+                }
+
+                .badge-green {
+                    background: var(--green-s);
+                    color: var(--green)
+                }
+
+                .badge-red {
+                    background: var(--red-s);
+                    color: var(--red)
+                }
+
+                .badge-amber {
+                    background: var(--amber-s);
+                    color: var(--amber)
+                }
+
+                .badge-blue {
+                    background: var(--accent-s);
+                    color: var(--accent)
+                }
+
+                .badge-purple {
+                    background: var(--purple-s);
+                    color: var(--purple)
+                }
+
+                .badge-orange {
+                    background: var(--orange-s);
+                    color: var(--orange)
+                }
+
+                .badge-teal {
+                    background: var(--teal-s);
+                    color: var(--teal)
+                }
+
+                .badge-gray {
+                    background: var(--bg3);
+                    color: var(--text3)
+                }
+
+                /* Forms */
+                .form-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 14px
+                }
+
+                    .form-grid.cols3 {
+                        grid-template-columns: 1fr 1fr 1fr
+                    }
+
+                .form-full {
+                    grid-column: 1/-1
+                }
+
+                .form-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px
+                }
+
+                .form-label {
+                    font-family: var(--mono);
+                    font-size: .62rem;
+                    letter-spacing: .08em;
+                    text-transform: uppercase;
+                    color: var(--text3)
+                }
+
+                .form-input, .form-select, .form-textarea {
+                    font-family: var(--sans);
+                    font-size: .82rem;
+                    color: var(--text);
+                    background: var(--bg2);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r);
+                    padding: 8px 12px;
+                    outline: none;
+                    width: 100%;
+                    transition: border-color .15s,background .15s
+                }
+
+                    .form-input:focus, .form-select:focus, .form-textarea:focus {
+                        border-color: var(--accent);
+                        background: var(--bg3)
+                    }
+
+                    .form-input::placeholder, .form-textarea::placeholder {
+                        color: var(--text3)
+                    }
+
+                .form-select {
+                    appearance: none;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235c6472' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+                    background-repeat: no-repeat;
+                    background-position: right 10px center;
+                    padding-right: 32px
+                }
+
+                .form-textarea {
+                    resize: vertical;
+                    min-height: 90px
+                }
+
+                .form-row {
+                    display: flex;
+                    gap: 8px;
+                    align-items: flex-end
+                }
+
+                /* Modals */
+                .modal-overlay {
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(0,0,0,.7);
+                    z-index: 1000;
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    backdrop-filter: blur(4px)
+                }
+
+                    .modal-overlay.open {
+                        display: flex
+                    }
+
+                .modal {
+                    background: var(--bg1);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r2);
+                    width: 100%;
+                    max-width: 640px;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    box-shadow: 0 24px 64px rgba(0,0,0,.6)
+                }
+
+                .modal-header {
+                    padding: 20px 24px;
+                    border-bottom: 1px solid var(--border);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    position: sticky;
+                    top: 0;
+                    background: var(--bg1);
+                    z-index: 1
+                }
+
+                .modal-title {
+                    font-size: .95rem;
+                    font-weight: 600;
+                    color: var(--text)
+                }
+
+                .modal-body {
+                    padding: 24px
+                }
+
+                .modal-footer {
+                    padding: 16px 24px;
+                    border-top: 1px solid var(--border);
+                    display: flex;
+                    gap: 8px;
+                    justify-content: flex-end
+                }
+
+                .modal-close {
+                    color: var(--text3);
+                    font-size: 1.1rem;
+                    width: 28px;
+                    height: 28px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 6px;
+                    transition: background .15s,color .15s
+                }
+
+                    .modal-close:hover {
+                        background: var(--bg3);
+                        color: var(--text)
+                    }
+
+                /* Search & filter bar */
+                .filter-bar {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 16px;
+                    flex-wrap: wrap
+                }
+
+                .search-wrap {
+                    position: relative;
+                    flex: 1;
+                    min-width: 200px
+                }
+
+                .search-icon {
+                    position: absolute;
+                    left: 10px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: var(--text3);
+                    font-size: .8rem
+                }
+
+                .search-inp {
+                    font-family: var(--sans);
+                    font-size: .78rem;
+                    color: var(--text);
+                    background: var(--bg2);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r);
+                    padding: 7px 12px 7px 32px;
+                    outline: none;
+                    width: 100%;
+                    transition: border-color .15s
+                }
+
+                    .search-inp:focus {
+                        border-color: var(--accent)
+                    }
+
+                /* Tabs */
+                .tabs {
+                    display: flex;
+                    gap: 2px;
+                    background: var(--bg2);
+                    border-radius: var(--r);
+                    padding: 3px;
+                    margin-bottom: 20px;
+                    width: fit-content
+                }
+
+                .tab {
+                    font-size: .75rem;
+                    font-weight: 600;
+                    padding: 6px 14px;
+                    border-radius: 6px;
+                    color: var(--text3);
+                    cursor: pointer;
+                    transition: all .15s
+                }
+
+                    .tab.active {
+                        background: var(--bg4);
+                        color: var(--text);
+                        box-shadow: 0 1px 3px rgba(0,0,0,.3)
+                    }
+
+                /* Progress bars */
+                .progress {
+                    height: 6px;
+                    background: var(--bg3);
+                    border-radius: 3px;
+                    overflow: hidden
+                }
+
+                .progress-fill {
+                    height: 100%;
+                    border-radius: 3px;
+                    transition: width .4s ease
+                }
+
+                /* Empty state */
+                .empty {
+                    text-align: center;
+                    padding: 60px 24px
+                }
+
+                .empty-icon {
+                    font-size: 2.5rem;
+                    opacity: .2;
+                    margin-bottom: 14px
+                }
+
+                .empty-title {
+                    font-size: .9rem;
+                    font-weight: 600;
+                    color: var(--text);
+                    margin-bottom: 6px
+                }
+
+                .empty-sub {
+                    font-size: .78rem;
+                    color: var(--text3)
+                }
+
+                /* Toast */
+                .toast-wrap {
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px
+                }
+
+                .toast {
+                    background: var(--bg2);
+                    border: 1px solid var(--border);
+                    border-radius: var(--r2);
+                    padding: 12px 16px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: .78rem;
+                    color: var(--text);
+                    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+                    transform: translateX(100%);
+                    opacity: 0;
+                    transition: transform .3s ease,opacity .3s;
+                    max-width: 320px
+                }
+
+                    .toast.show {
+                        transform: translateX(0);
+                        opacity: 1
+                    }
+
+                .toast-icon {
+                    font-size: 1rem;
+                    flex-shrink: 0
+                }
+
+                /* Chart containers */
+                .chart-wrap {
+                    position: relative;
+                    height: 240px
+                }
+
+                    .chart-wrap.tall {
+                        height: 320px
+                    }
+
+                /* Drop zone */
+                .dropzone {
+                    border: 2px dashed var(--border);
+                    border-radius: var(--r2);
+                    padding: 40px;
+                    text-align: center;
+                    cursor: pointer;
+                    transition: border-color .2s,background .2s
+                }
+
+                    .dropzone:hover, .dropzone.dragover {
+                        border-color: var(--accent);
+                        background: var(--accent-s)
+                    }
+
+                .dropzone-icon {
+                    font-size: 2rem;
+                    opacity: .4;
+                    margin-bottom: 12px
+                }
+
+                .dropzone-text {
+                    font-size: .82rem;
+                    color: var(--text2)
+                }
+
+                .dropzone-sub {
+                    font-size: .72rem;
+                    color: var(--text3);
+                    margin-top: 4px
+                }
+
+                /* Status dot */
+                .dot {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    flex-shrink: 0;
+                    display: inline-block
+                }
+
+                .dot-green {
+                    background: var(--green)
+                }
+
+                .dot-red {
+                    background: var(--red)
+                }
+
+                .dot-amber {
+                    background: var(--amber)
+                }
+
+                .dot-blue {
+                    background: var(--accent)
+                }
+
+                /* Divider */
+                hr {
+                    border: none;
+                    border-top: 1px solid var(--border);
+                    margin: 16px 0
+                }
+
+                /* ══════════════════════════════════════════════════════
+           DASHBOARD
+        ══════════════════════════════════════════════════════ */
+                .dashboard-grid {
+                    display: grid;
+                    grid-template-columns: 2fr 1fr;
+                    gap: 20px;
+                    margin-top: 0
+                }
+
+                .activity-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0
+                }
+
+                .activity-item {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    padding: 10px 0;
+                    border-bottom: 1px solid var(--border)
+                }
+
+                    .activity-item:last-child {
+                        border-bottom: none
+                    }
+
+                .activity-dot {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    flex-shrink: 0;
+                    margin-top: 4px
+                }
+
+                .activity-text {
+                    font-size: .78rem;
+                    color: var(--text2);
+                    line-height: 1.5
+                }
+
+                .activity-time {
+                    font-family: var(--mono);
+                    font-size: .62rem;
+                    color: var(--text3);
+                    margin-top: 2px
+                }
+
+                /* ══════════════════════════════════════════════════════
+           INVENTORY
+        ══════════════════════════════════════════════════════ */
+                .stock-level {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px
+                }
+
+                .stock-bar {
+                    flex: 1;
+                    max-width: 80px
+                }
+
+                /* ══════════════════════════════════════════════════════
+           BOM
+        ══════════════════════════════════════════════════════ */
+                .bom-tree {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px
+                }
+
+                .bom-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 8px 10px;
+                    border-radius: var(--r);
+                    transition: background .15s
+                }
+
+                    .bom-row:hover {
+                        background: var(--bg2)
+                    }
+
+                .bom-indent {
+                    color: var(--text3);
+                    font-family: var(--mono);
+                    font-size: .75rem;
+                    flex-shrink: 0
+                }
+
+                .bom-name {
+                    font-size: .8rem;
+                    font-weight: 500;
+                    color: var(--text);
+                    flex: 1
+                }
+
+                .bom-qty {
+                    font-family: var(--mono);
+                    font-size: .72rem;
+                    color: var(--text3)
+                }
+
+                .bom-unit {
+                    font-family: var(--mono);
+                    font-size: .68rem;
+                    color: var(--text3);
+                    background: var(--bg3);
+                    padding: 2px 8px;
+                    border-radius: 4px
+                }
+
+                /* ══════════════════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════════════════ */
+                @media(max-width:1024px) {
+                    :root {
+                        --sidebar: 200px
+                    }
+
+                    .dashboard-grid {
+                        grid-template-columns: 1fr
+                    }
+
+                    .form-grid {
+                        grid-template-columns: 1fr
+                    }
+                }
+
+                @media(max-width:768px) {
+                    .sidebar {
+                        position: fixed;
+                        left: -100%;
+                        transition: left .25s ease;
+                        height: 100vh;
+                        z-index: 200
+                    }
+
+                        .sidebar.open {
+                            left: 0
+                        }
+
+                    :root {
+                        --sidebar: 240px
+                    }
+                }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">A&C</div>
+            <div class="logo-text">
+                <div class="logo-name">A&C Enterprise</div>
+                <div class="logo-tag">CRM v1.0</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Overview</div>
+            <div class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span> Dashboard
+            </div>
+
+            <div class="nav-section-label">Sales & CRM</div>
+            <div class="nav-item" data-page="enquiries">
+                <span class="nav-icon">📥</span> Enquiries
+                <span class="nav-badge" id="badge-enquiries">0</span>
+            </div>
+            <div class="nav-item" data-page="customers">
+                <span class="nav-icon">👥</span> Customers
+            </div>
+            <div class="nav-item" data-page="quotations">
+                <span class="nav-icon">📄</span> Quotations
+            </div>
+            <div class="nav-item" data-page="orders">
+                <span class="nav-icon">📦</span> Orders
+            </div>
+
+            <div class="nav-section-label">Inventory</div>
+            <div class="nav-item" data-page="inventory">
+                <span class="nav-icon">🏭</span> Stock & Inventory
+            </div>
+            <div class="nav-item" data-page="products">
+                <span class="nav-icon">🔩</span> Products & Sizes
+            </div>
+            <div class="nav-item" data-page="bom">
+                <span class="nav-icon">🗂️</span> BOM Manager
+            </div>
+            <div class="nav-item" data-page="suppliers">
+                <span class="nav-icon">🏪</span> Suppliers
+            </div>
+
+            <div class="nav-section-label">Analysis</div>
+            <div class="nav-item" data-page="requirements">
+                <span class="nav-icon">🔍</span> Requirement Analysis
+            </div>
+            <div class="nav-item" data-page="excel">
+                <span class="nav-icon">📂</span> Excel Import
+            </div>
+            <div class="nav-item" data-page="analytics">
+                <span class="nav-icon">📈</span> Analytics
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">AJ</div>
+                <div>
+                    <div class="user-name">Ajitesh Pawar</div>
+                    <div class="user-role">Admin</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-title" id="topbarTitle">Dashboard</div>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+                <button class="btn btn-primary btn-sm" id="topbarAction" onclick="openQuickAdd()">+ Quick Add</button>
+            </div>
+        </div>
+
+        <div class="content" id="mainContent">
+
+            <!-- ══ DASHBOARD ══ -->
+            <div class="page active" id="page-dashboard">
+                <div class="metric-grid" id="dashMetrics"></div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div><div class="card-title">Revenue Overview</div><div class="card-sub">Monthly trend</div></div>
+                            <span class="badge badge-green">↑ 12%</span>
+                        </div>
+                        <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Recent Activity</div></div>
+                        <div class="activity-list" id="activityList"></div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Top Products by Enquiry</div></div>
+                        <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Stock Alert</div></div>
+                        <div id="stockAlertList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ ENQUIRIES ══ -->
+            <div class="page" id="page-enquiries">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="enqSearch" placeholder="Search enquiries…" oninput="renderEnquiries()">
+                    </div>
+                    <select class="form-select" style="width:140px" id="enqStatus" onchange="renderEnquiries()">
+                        <option value="">All Status</option>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Quoted</option>
+                        <option>Won</option>
+                        <option>Lost</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('enqModal')">+ New Enquiry</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="enqTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ CUSTOMERS ══ -->
+            <div class="page" id="page-customers">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="custSearch" placeholder="Search customers…" oninput="renderCustomers()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('custModal')">+ Add Customer</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Company</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>City</th>
+                                <th>Industry</th>
+                                <th>Total Orders</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="custTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ QUOTATIONS ══ -->
+            <div class="page" id="page-quotations">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="quotSearch" placeholder="Search quotations…" oninput="renderQuotations()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('quotModal')">+ New Quotation</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Quote #</th>
+                                <th>Customer</th>
+                                <th>Products</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Valid Until</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ ORDERS ══ -->
+            <div class="page" id="page-orders">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="ordSearch" placeholder="Search orders…" oninput="renderOrders()">
+                    </div>
+                    <select class="form-select" style="width:140px" id="ordStatus" onchange="renderOrders()">
+                        <option value="">All Status</option>
+                        <option>Confirmed</option>
+                        <option>Processing</option>
+                        <option>Shipped</option>
+                        <option>Delivered</option>
+                        <option>Cancelled</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('orderModal')">+ New Order</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Products</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Delivery</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ INVENTORY ══ -->
+            <div class="page" id="page-inventory">
+                <div class="metric-grid" id="invMetrics"></div>
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="invSearch" placeholder="Search inventory…" oninput="renderInventory()">
+                    </div>
+                    <select class="form-select" style="width:140px" id="invCat" onchange="renderInventory()">
+                        <option value="">All Categories</option>
+                        <option>Bolts</option>
+                        <option>Nuts</option>
+                        <option>Washers</option>
+                        <option>Screws</option>
+                        <option>Blind Rivets</option>
+                        <option>Blind Nuts</option>
+                    </select>
+                    <select class="form-select" style="width:140px" id="invAlert" onchange="renderInventory()">
+                        <option value="">All Stock</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                        <option value="ok">In Stock</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('stockModal')">+ Adjust Stock</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Size</th>
+                                <th>Material</th>
+                                <th>In Stock</th>
+                                <th>Min Stock</th>
+                                <th>Unit</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ PRODUCTS & SIZES ══ -->
+            <div class="page" id="page-products">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="prodSearch" placeholder="Search products…" oninput="renderProductsPage()">
+                    </div>
+                    <select class="form-select" style="width:140px" id="prodCat" onchange="renderProductsPage()">
+                        <option value="">All Categories</option>
+                        <option>Bolts</option>
+                        <option>Nuts</option>
+                        <option>Washers</option>
+                        <option>Screws</option>
+                        <option>Blind Rivets</option>
+                        <option>Blind Nuts</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('prodModal')">+ Add Product</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Standard</th>
+                                <th>Material</th>
+                                <th>Size Range</th>
+                                <th>Grade</th>
+                                <th>Price/Unit</th>
+                                <th>Unit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prodTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ BOM ══ -->
+            <div class="page" id="page-bom">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="bomSearch" placeholder="Search BOM…" oninput="renderBOM()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('bomModal')">+ Create BOM</button>
+                    <button class="btn btn-ghost" onclick="exportBOM()">⬇ Export BOM</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">BOM List</div></div>
+                        <div id="bomList" style="display:flex;flex-direction:column;gap:4px"></div>
+                    </div>
+                    <div class="card" id="bomDetailCard">
+                        <div class="card-header"><div class="card-title">BOM Details</div><div id="bomDetailActions"></div></div>
+                        <div id="bomDetail"><div class="empty"><div class="empty-icon">🗂️</div><div class="empty-title">Select a BOM</div><div class="empty-sub">Click a BOM from the list to view details</div></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ SUPPLIERS ══ -->
+            <div class="page" id="page-suppliers">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-inp" id="supSearch" placeholder="Search suppliers…" oninput="renderSuppliers()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('supModal')">+ Add Supplier</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Contact</th>
+                                <th>Phone</th>
+                                <th>Products</th>
+                                <th>Lead Time</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ══ REQUIREMENT ANALYSIS ══ -->
+            <div class="page" id="page-requirements">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Analyse Requirement</div></div>
+                        <div class="form-group" style="margin-bottom:12px">
+                            <label class="form-label">Customer</label>
+                            <select class="form-select" id="reqCustomer">
+                                <option value="">— Select Customer —</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:12px">
+                            <label class="form-label">Product Category</label>
+                            <select class="form-select" id="reqCategory" onchange="filterReqProducts()">
+                                <option value="">All Categories</option>
+                                <option>Bolts</option>
+                                <option>Nuts</option>
+                                <option>Washers</option>
+                                <option>Screws</option>
+                                <option>Blind Rivets</option>
+                                <option>Blind Nuts</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:12px">
+                            <label class="form-label">Product</label>
+                            <select class="form-select" id="reqProduct"></select>
+                        </div>
+                        <div class="form-grid" style="margin-bottom:12px">
+                            <div class="form-group">
+                                <label class="form-label">Quantity Required</label>
+                                <input type="number" class="form-input" id="reqQty" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Required By</label>
+                                <input type="date" class="form-input" id="reqDate">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:16px">
+                            <label class="form-label">Special Requirements</label>
+                            <textarea class="form-textarea" id="reqNotes" placeholder="Grade, coating, certification…" style="min-height:70px"></textarea>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%" onclick="analyseRequirement()">🔍 Analyse Requirement</button>
+                    </div>
+                    <div class="card" id="reqResultCard">
+                        <div class="card-header"><div class="card-title">Analysis Result</div></div>
+                        <div id="reqResult"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No analysis yet</div><div class="empty-sub">Fill the form and click Analyse</div></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title">Requirement History</div></div>
+                    <div class="table-wrap" style="border:none">
+                        <table class="table">
+                            <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Stock</th><th>Gap</th><th>Action</th></tr></thead>
+                            <tbody id="reqHistTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ EXCEL IMPORT ══ -->
+            <div class="page" id="page-excel">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Import Excel / CSV</div></div>
+                        <div class="form-group" style="margin-bottom:14px">
+                            <label class="form-label">Import Type</label>
+                            <select class="form-select" id="importType">
+                                <option value="inventory">Inventory / Stock Update</option>
+                                <option value="customers">Customer List</option>
+                                <option value="orders">Order Data</option>
+                                <option value="products">Product Catalogue</option>
+                                <option value="prices">Price List</option>
+                            </select>
+                        </div>
+                        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                            <div class="dropzone-icon">📂</div>
+                            <div class="dropzone-text">Click to browse or drag & drop</div>
+                            <div class="dropzone-sub">Supports .xlsx, .xls, .csv files</div>
+                        </div>
+                        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFile(event)">
+                        <div id="importStatus" style="margin-top:14px"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Import Template</div></div>
+                        <p style="font-size:.78rem;color:var(--text3);margin-bottom:16px">Download the correct template for your import type:</p>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <button class="btn btn-ghost" style="justify-content:space-between" onclick="downloadTemplate('inventory')">
+                                <span>📦 Inventory Template</span><span style="font-size:.7rem;color:var(--text3)">.xlsx</span>
+                            </button>
+                            <button class="btn btn-ghost" style="justify-content:space-between" onclick="downloadTemplate('customers')">
+                                <span>👥 Customer Template</span><span style="font-size:.7rem;color:var(--text3)">.xlsx</span>
+                            </button>
+                            <button class="btn btn-ghost" style="justify-content:space-between" onclick="downloadTemplate('orders')">
+                                <span>📦 Order Template</span><span style="font-size:.7rem;color:var(--text3)">.xlsx</span>
+                            </button>
+                            <button class="btn btn-ghost" style="justify-content:space-between" onclick="downloadTemplate('prices')">
+                                <span>💰 Price List Template</span><span style="font-size:.7rem;color:var(--text3)">.xlsx</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" id="importPreviewCard" style="display:none">
+                    <div class="card-header">
+                        <div><div class="card-title">Preview Import Data</div><div class="card-sub" id="importPreviewSub"></div></div>
+                        <div style="display:flex;gap:8px">
+                            <button class="btn btn-danger btn-sm" onclick="cancelImport()">✕ Cancel</button>
+                            <button class="btn btn-success btn-sm" onclick="confirmImport()">✓ Import All</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" style="border:none;max-height:360px;overflow-y:auto">
+                        <table class="table" id="importPreviewTable"></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ ANALYTICS ══ -->
+            <div class="page" id="page-analytics">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Sales by Category</div></div>
+                        <div class="chart-wrap"><canvas id="catSalesChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Enquiry Funnel</div></div>
+                        <div class="chart-wrap"><canvas id="funnelChart"></canvas></div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Top Customers</div></div>
+                        <div id="topCustList" style="display:flex;flex-direction:column;gap:10px"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Stock Turnover</div></div>
+                        <div class="chart-wrap"><canvas id="turnoverChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Order Status</div></div>
+                        <div class="chart-wrap"><canvas id="orderStatusChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+    <!-- ══ MODALS ══ -->
+    <!-- Enquiry Modal -->
+    <div class="modal-overlay" id="enqModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">New Enquiry</div>
+                <button class="modal-close" onclick="closeModal('enqModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">Customer Name *</label><input type="text" class="form-input" id="enq-customer" placeholder="Customer name"></div>
+                    <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="enq-phone" placeholder="+91 98765 43210"></div>
+                    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="enq-email" placeholder="email@company.com"></div>
+                    <div class="form-group"><label class="form-label">Company</label><input type="text" class="form-input" id="enq-company" placeholder="Company name"></div>
+                    <div class="form-group">
+                        <label class="form-label">Product Category</label>
+                        <select class="form-select" id="enq-cat">
+                            <option>Bolts</option>
+                            <option>Nuts</option>
+                            <option>Washers</option>
+                            <option>Screws</option>
+                            <option>Blind Rivets</option>
+                            <option>Blind Nuts</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Product Name *</label><input type="text" class="form-input" id="enq-product" placeholder="e.g. Hex Bolt M10"></div>
+                    <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" id="enq-qty" placeholder="0"></div>
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <select class="form-select" id="enq-unit"><option>Pieces</option><option>Kg</option><option>Box</option><option>Packet</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="enq-priority"><option>Normal</option><option>High</option><option>Urgent</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="enq-status"><option>New</option><option>In Progress</option><option>Quoted</option><option>Won</option><option>Lost</option></select>
+                    </div>
+                    <div class="form-group form-full"><label class="form-label">Message / Notes</label><textarea class="form-textarea" id="enq-notes" placeholder="Enquiry details, specifications…"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('enqModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEnquiry()">Save Enquiry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div class="modal-overlay" id="custModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add Customer</div>
+                <button class="modal-close" onclick="closeModal('custModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">Full Name *</label><input type="text" class="form-input" id="cust-name" placeholder="Name"></div>
+                    <div class="form-group"><label class="form-label">Company *</label><input type="text" class="form-input" id="cust-company" placeholder="Company"></div>
+                    <div class="form-group"><label class="form-label">Phone *</label><input type="text" class="form-input" id="cust-phone" placeholder="+91"></div>
+                    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="cust-email" placeholder="email@company.com"></div>
+                    <div class="form-group"><label class="form-label">City</label><input type="text" class="form-input" id="cust-city" placeholder="Mumbai"></div>
+                    <div class="form-group">
+                        <label class="form-label">Industry</label>
+                        <select class="form-select" id="cust-industry">
+                            <option>Manufacturing</option>
+                            <option>Construction</option>
+                            <option>Automotive</option>
+                            <option>Infrastructure</option>
+                            <option>Engineering</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">GST Number</label><input type="text" class="form-input" id="cust-gst" placeholder="GST Number"></div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="cust-status"><option>Active</option><option>Inactive</option><option>Prospect</option></select>
+                    </div>
+                    <div class="form-group form-full"><label class="form-label">Address</label><textarea class="form-textarea" id="cust-address" placeholder="Full address…" style="min-height:65px"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('custModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quotation Modal -->
+    <div class="modal-overlay" id="quotModal">
+        <div class="modal" style="max-width:720px">
+            <div class="modal-header">
+                <div class="modal-title">New Quotation</div>
+                <button class="modal-close" onclick="closeModal('quotModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid" style="margin-bottom:16px">
+                    <div class="form-group">
+                        <label class="form-label">Customer *</label>
+                        <select class="form-select" id="quot-customer"><option value="">— Select —</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Valid Until</label><input type="date" class="form-input" id="quot-valid"></div>
+                    <div class="form-group"><label class="form-label">Terms</label><input type="text" class="form-input" id="quot-terms" placeholder="e.g. 30 days"></div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="quot-status"><option>Draft</option><option>Sent</option><option>Accepted</option><option>Rejected</option></select>
+                    </div>
+                </div>
+                <div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:12px">
+                    <div style="padding:10px 14px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between">
+                        <span style="font-family:var(--mono);font-size:.65rem;text-transform:uppercase;color:var(--text3)">Line Items</span>
+                        <button class="btn btn-ghost btn-sm" onclick="addQuotLine()">+ Add Item</button>
+                    </div>
+                    <div id="quotLines" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px"></div>
+                </div>
+                <div style="text-align:right;font-size:.85rem;color:var(--text2)">
+                    Total: <span style="font-size:1rem;font-weight:700;color:var(--text)" id="quotTotal">₹0.00</span>
+                </div>
+                <div class="form-group" style="margin-top:12px"><label class="form-label">Notes</label><textarea class="form-textarea" id="quot-notes" placeholder="Terms, delivery, special conditions…" style="min-height:65px"></textarea></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('quotModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveQuotation()">Save Quotation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">New Order</div>
+                <button class="modal-close" onclick="closeModal('orderModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Customer *</label>
+                        <select class="form-select" id="ord-customer"><option value="">— Select —</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Delivery Date</label><input type="date" class="form-input" id="ord-delivery"></div>
+                    <div class="form-group">
+                        <label class="form-label">Product</label>
+                        <select class="form-select" id="ord-product"><option value="">— Select —</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" id="ord-qty" placeholder="0"></div>
+                    <div class="form-group"><label class="form-label">Unit Price (₹)</label><input type="number" class="form-input" id="ord-price" placeholder="0.00"></div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="ord-status"><option>Confirmed</option><option>Processing</option><option>Shipped</option><option>Delivered</option></select>
+                    </div>
+                    <div class="form-group form-full"><label class="form-label">Notes</label><textarea class="form-textarea" id="ord-notes" placeholder="Delivery address, special instructions…" style="min-height:65px"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('orderModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveOrder()">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Adjust Modal -->
+    <div class="modal-overlay" id="stockModal">
+        <div class="modal" style="max-width:480px">
+            <div class="modal-header">
+                <div class="modal-title">Adjust Stock</div>
+                <button class="modal-close" onclick="closeModal('stockModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom:12px">
+                    <label class="form-label">Product</label>
+                    <select class="form-select" id="stock-product"><option value="">— Select Product —</option></select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Adjustment Type</label>
+                        <select class="form-select" id="stock-type">
+                            <option value="in">Stock In (+)</option>
+                            <option value="out">Stock Out (−)</option>
+                            <option value="set">Set Exact</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" id="stock-qty" placeholder="0"></div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <select class="form-select" id="stock-reason">
+                            <option>Purchase</option>
+                            <option>Sale</option>
+                            <option>Return</option>
+                            <option>Damage</option>
+                            <option>Count Correction</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Reference</label><input type="text" class="form-input" id="stock-ref" placeholder="PO/Order number"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('stockModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="adjustStock()">Update Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="prodModal">
+        <div class="modal" style="max-width:600px">
+            <div class="modal-header">
+                <div class="modal-title">Add Product</div>
+                <button class="modal-close" onclick="closeModal('prodModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid cols3">
+                    <div class="form-group form-full"><label class="form-label">Product Name *</label><input type="text" class="form-input" id="prod-name" placeholder="e.g. Hex Bolt M10 × 50mm"></div>
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select class="form-select" id="prod-cat">
+                            <option>Bolts</option>
+                            <option>Nuts</option>
+                            <option>Washers</option>
+                            <option>Screws</option>
+                            <option>Blind Rivets</option>
+                            <option>Blind Nuts</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Standard</label><input type="text" class="form-input" id="prod-std" placeholder="DIN 933, ISO, ASTM…"></div>
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <select class="form-select" id="prod-mat">
+                            <option>Steel</option>
+                            <option>Stainless Steel 304</option>
+                            <option>Stainless Steel 316</option>
+                            <option>Aluminium</option>
+                            <option>Alloy Steel</option>
+                            <option>Carbon Steel</option>
+                            <option>Brass</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Grade</label><input type="text" class="form-input" id="prod-grade" placeholder="8.8, 10.9, A2-70…"></div>
+                    <div class="form-group">
+                        <label class="form-label">Coating / Finish</label>
+                        <select class="form-select" id="prod-coat">
+                            <option>Zinc Plated</option>
+                            <option>Hot Dip Galvanised</option>
+                            <option>Black Oxide</option>
+                            <option>Plain</option>
+                            <option>Chrome</option>
+                            <option>Phosphate</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Size / Diameter</label><input type="text" class="form-input" id="prod-size" placeholder="M10, 6mm…"></div>
+                    <div class="form-group"><label class="form-label">Length / Height</label><input type="text" class="form-input" id="prod-length" placeholder="50mm, 25mm…"></div>
+                    <div class="form-group">
+                        <label class="form-label">Head Type</label>
+                        <select class="form-select" id="prod-head">
+                            <option>Hex</option>
+                            <option>Socket</option>
+                            <option>Countersunk</option>
+                            <option>Pan</option>
+                            <option>Round</option>
+                            <option>Flange</option>
+                            <option>N/A</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Thread Pitch</label><input type="text" class="form-input" id="prod-pitch" placeholder="1.5, 1.25, Fine…"></div>
+                    <div class="form-group"><label class="form-label">Price / Unit (₹)</label><input type="number" class="form-input" id="prod-price" placeholder="0.00"></div>
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <select class="form-select" id="prod-unit"><option>Piece</option><option>Kg</option><option>Box</option><option>Packet</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Min Order Qty</label><input type="number" class="form-input" id="prod-moq" placeholder="100"></div>
+                    <div class="form-group"><label class="form-label">HSN Code</label><input type="text" class="form-input" id="prod-hsn" placeholder="7318"></div>
+                    <div class="form-group form-full"><label class="form-label">Description</label><textarea class="form-textarea" id="prod-desc" placeholder="Product description…" style="min-height:65px"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('prodModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOM Modal -->
+    <div class="modal-overlay" id="bomModal">
+        <div class="modal" style="max-width:560px">
+            <div class="modal-header">
+                <div class="modal-title">Create BOM</div>
+                <button class="modal-close" onclick="closeModal('bomModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid" style="margin-bottom:14px">
+                    <div class="form-group"><label class="form-label">BOM Name *</label><input type="text" class="form-input" id="bom-name" placeholder="e.g. Flange Assembly Kit"></div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="bom-cat">
+                            <option>Assembly</option>
+                            <option>Kit</option>
+                            <option>Project</option>
+                            <option>Custom</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-full"><label class="form-label">Description</label><input type="text" class="form-input" id="bom-desc" placeholder="BOM description"></div>
+                </div>
+                <div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:12px">
+                    <div style="padding:8px 14px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between">
+                        <span style="font-family:var(--mono);font-size:.62rem;text-transform:uppercase;color:var(--text3)">Components</span>
+                        <button class="btn btn-ghost btn-sm" onclick="addBOMLine()">+ Add</button>
+                    </div>
+                    <div id="bomLines" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('bomModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveBOM()">Save BOM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supplier Modal -->
+    <div class="modal-overlay" id="supModal">
+        <div class="modal" style="max-width:540px">
+            <div class="modal-header">
+                <div class="modal-title">Add Supplier</div>
+                <button class="modal-close" onclick="closeModal('supModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">Supplier Name *</label><input type="text" class="form-input" id="sup-name" placeholder="Supplier name"></div>
+                    <div class="form-group"><label class="form-label">Contact Person</label><input type="text" class="form-input" id="sup-contact" placeholder="Contact name"></div>
+                    <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="sup-phone" placeholder="+91"></div>
+                    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="sup-email" placeholder="email@supplier.com"></div>
+                    <div class="form-group"><label class="form-label">City</label><input type="text" class="form-input" id="sup-city" placeholder="City"></div>
+                    <div class="form-group"><label class="form-label">Lead Time (days)</label><input type="number" class="form-input" id="sup-lead" placeholder="7"></div>
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <select class="form-select" id="sup-rating"><option>⭐⭐⭐⭐⭐</option><option>⭐⭐⭐⭐</option><option>⭐⭐⭐</option><option>⭐⭐</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Products Supplied</label><input type="text" class="form-input" id="sup-prods" placeholder="Bolts, Nuts, Washers…"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('supModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSupplier()">Save Supplier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script>
+// ══════════════════════════════════════════════════════
+// DATA STORE (localStorage)
+// ══════════════════════════════════════════════════════
+const DB = {
+  get(k)    { try { return JSON.parse(localStorage.getItem('ac_crm_'+k)||'[]') } catch{return []} },
+  set(k,v)  { localStorage.setItem('ac_crm_'+k, JSON.stringify(v)) },
+  push(k,v) { const a=DB.get(k); a.push(v); DB.set(k,a); return v },
+  update(k,id,data) { const a=DB.get(k); const i=a.findIndex(x=>x.id===id); if(i>=0){a[i]={...a[i],...data};DB.set(k,a)} },
+  delete(k,id)  { DB.set(k, DB.get(k).filter(x=>x.id!==id)) },
+  nextId(k) { const a=DB.get(k); return a.length ? Math.max(...a.map(x=>x.id||0))+1 : 1 },
+};
+
+// ══════════════════════════════════════════════════════
+// SEED DATA
+// ══════════════════════════════════════════════════════
+function seedIfEmpty() {
+  if(DB.get('products').length) return;
+
+  // Products
+  const prods = [
+    {id:1,name:'Hex Bolt M10×50',cat:'Bolts',std:'DIN 933',mat:'Steel',grade:'8.8',coat:'Zinc Plated',size:'M10',length:'50mm',head:'Hex',pitch:'1.5',price:2.50,unit:'Piece',moq:100,hsn:'7318',desc:'Standard hex bolt'},
+    {id:2,name:'Hex Bolt M12×60',cat:'Bolts',std:'DIN 933',mat:'Steel',grade:'8.8',coat:'Zinc Plated',size:'M12',length:'60mm',head:'Hex',pitch:'1.75',price:3.80,unit:'Piece',moq:100,hsn:'7318',desc:''},
+    {id:3,name:'Carriage Bolt M8×40',cat:'Bolts',std:'DIN 603',mat:'Steel',grade:'4.6',coat:'Zinc Plated',size:'M8',length:'40mm',head:'Round',pitch:'1.25',price:2.20,unit:'Piece',moq:200,hsn:'7318',desc:''},
+    {id:4,name:'Hex Nut M10',cat:'Nuts',std:'DIN 934',mat:'Steel',grade:'8',coat:'Zinc Plated',size:'M10',length:'N/A',head:'Hex',pitch:'1.5',price:1.20,unit:'Piece',moq:200,hsn:'7318',desc:''},
+    {id:5,name:'Nylock Nut M10',cat:'Nuts',std:'DIN 985',mat:'Steel',grade:'8',coat:'Zinc Plated',size:'M10',length:'N/A',head:'Hex',pitch:'1.5',price:1.80,unit:'Piece',moq:100,hsn:'7318',desc:''},
+    {id:6,name:'Flat Washer M10',cat:'Washers',std:'DIN 125',mat:'Steel',grade:'',coat:'Zinc Plated',size:'M10',length:'N/A',head:'N/A',pitch:'N/A',price:0.40,unit:'Piece',moq:500,hsn:'7318',desc:''},
+    {id:7,name:'Spring Washer M10',cat:'Washers',std:'DIN 127',mat:'Spring Steel',grade:'',coat:'Galvanised',size:'M10',length:'N/A',head:'N/A',pitch:'N/A',price:0.35,unit:'Piece',moq:500,hsn:'7318',desc:''},
+    {id:8,name:'Self-Tapping Screw 4.2×16',cat:'Screws',std:'DIN 7981',mat:'Carbon Steel',grade:'',coat:'Zinc Plated',size:'4.2mm',length:'16mm',head:'Pan',pitch:'Fine',price:0.65,unit:'Piece',moq:500,hsn:'7318',desc:''},
+    {id:9,name:'Open End Rivet 4×10',cat:'Blind Rivets',std:'',mat:'Aluminium',grade:'',coat:'Plain',size:'4mm',length:'10mm',head:'Round',pitch:'N/A',price:0.45,unit:'Piece',moq:1000,hsn:'7318',desc:''},
+    {id:10,name:'Clinching Nut M6',cat:'Blind Nuts',std:'',mat:'Steel',grade:'',coat:'Zinc Plated',size:'M6',length:'N/A',head:'Round',pitch:'1.0',price:3.50,unit:'Piece',moq:200,hsn:'7318',desc:''},
+  ];
+  DB.set('products', prods);
+
+  // Inventory
+  const inv = prods.map((p,i) => ({
+    id:p.id, productId:p.id, productName:p.name, cat:p.cat,
+    size:p.size, mat:p.mat, stock:[850,320,1200,2400,600,5000,3200,8000,12000,450][i]||500,
+    minStock:[200,100,300,500,150,1000,800,2000,3000,100][i]||100,
+    unit:p.unit, location:['A1','A2','B1','B2','C1','C3','D1','D2','E1','F1'][i]||'A1',
+  }));
+  DB.set('inventory', inv);
+
+  // Customers
+  const custs = [
+    {id:1,name:'Rajesh Sharma',company:'Sharma Industries',phone:'+91 98765 43210',email:'rajesh@sharma-ind.com',city:'Mumbai',industry:'Manufacturing',gst:'27XXXXX1234X1Z1',status:'Active',address:'Andheri East, Mumbai',totalOrders:12},
+    {id:2,name:'Priya Mehta',company:'Mehta Constructions',phone:'+91 87654 32109',email:'priya@mehtaconstruct.com',city:'Pune',industry:'Construction',gst:'27XXXXX5678Y2Z2',status:'Active',address:'Kothrud, Pune',totalOrders:7},
+    {id:3,name:'Suresh Kumar',company:'Kumar Auto Parts',phone:'+91 76543 21098',email:'suresh@kumarauto.com',city:'Nashik',industry:'Automotive',gst:'27XXXXX9012Z3Z3',status:'Active',address:'MIDC Nashik',totalOrders:24},
+    {id:4,name:'Amit Patel',company:'Patel Engineering',phone:'+91 65432 10987',email:'amit@pateleng.com',city:'Thane',industry:'Engineering',gst:'',status:'Prospect',address:'Wagle Estate, Thane',totalOrders:0},
+  ];
+  DB.set('customers', custs);
+
+  // Enquiries
+  const enqs = [
+    {id:1,customer:'Rajesh Sharma',phone:'+91 98765 43210',email:'rajesh@sharma-ind.com',company:'Sharma Industries',cat:'Bolts',product:'Hex Bolt M10×50',qty:5000,unit:'Pieces',priority:'High',status:'Quoted',notes:'Need zinc plated, urgent',date:new Date(Date.now()-86400000*3).toISOString()},
+    {id:2,customer:'Priya Mehta',phone:'+91 87654 32109',email:'priya@mehtaconstruct.com',company:'Mehta Constructions',cat:'Nuts',product:'Hex Nut M12',qty:2000,unit:'Pieces',priority:'Normal',status:'New',notes:'For construction project',date:new Date(Date.now()-86400000).toISOString()},
+    {id:3,customer:'Suresh Kumar',phone:'+91 76543 21098',email:'suresh@kumarauto.com',company:'Kumar Auto Parts',cat:'Screws',product:'Self-Tapping Screw 4.2',qty:10000,unit:'Pieces',priority:'Urgent',status:'In Progress',notes:'Automotive grade required',date:new Date().toISOString()},
+  ];
+  DB.set('enquiries', enqs);
+
+  // Orders
+  const orders = [
+    {id:1,customer:'Rajesh Sharma',product:'Hex Bolt M10×50',qty:5000,price:2.50,amount:12500,date:new Date(Date.now()-86400000*5).toISOString(),delivery:new Date(Date.now()+86400000*7).toISOString().split('T')[0],status:'Processing',notes:''},
+    {id:2,customer:'Suresh Kumar',product:'Self-Tapping Screw 4.2×16',qty:10000,price:0.65,amount:6500,date:new Date(Date.now()-86400000*2).toISOString(),delivery:new Date(Date.now()+86400000*5).toISOString().split('T')[0],status:'Confirmed',notes:''},
+    {id:3,customer:'Priya Mehta',product:'Flat Washer M10',qty:3000,price:0.40,amount:1200,date:new Date(Date.now()-86400000*10).toISOString(),delivery:new Date(Date.now()-86400000*3).toISOString().split('T')[0],status:'Delivered',notes:''},
+  ];
+  DB.set('orders', orders);
+
+  // Quotations
+  const quots = [
+    {id:1,customer:'Rajesh Sharma',items:[{product:'Hex Bolt M10×50',qty:5000,price:2.50,total:12500}],amount:12500,date:new Date(Date.now()-86400000*2).toISOString(),valid:new Date(Date.now()+86400000*28).toISOString().split('T')[0],terms:'30 days',status:'Sent',notes:''},
+    {id:2,customer:'Amit Patel',items:[{product:'Hex Nut M10',qty:1000,price:1.20,total:1200},{product:'Flat Washer M10',qty:1000,price:0.40,total:400}],amount:1600,date:new Date().toISOString(),valid:new Date(Date.now()+86400000*14).toISOString().split('T')[0],terms:'Immediate',status:'Draft',notes:''},
+  ];
+  DB.set('quotations', quots);
+
+  // Suppliers
+  const sups = [
+    {id:1,name:'Mumbai Fasteners Pvt Ltd',contact:'Kiran Shah',phone:'+91 22 2345 6789',email:'kiran@mumbaifasteners.com',city:'Mumbai',lead:7,rating:'⭐⭐⭐⭐⭐',prods:'Bolts, Nuts, Washers',status:'Active'},
+    {id:2,name:'Thane Steel Works',contact:'Arun Desai',phone:'+91 22 3456 7890',email:'arun@thanesteel.com',city:'Thane',lead:10,rating:'⭐⭐⭐⭐',prods:'Screws, Rivets',status:'Active'},
+    {id:3,name:'Pune Precision Parts',contact:'Meera Joshi',phone:'+91 20 4567 8901',email:'meera@puneprecision.com',city:'Pune',lead:14,rating:'⭐⭐⭐',prods:'Blind Nuts, Clinching',status:'Active'},
+  ];
+  DB.set('suppliers', sups);
+
+  // BOMs
+  const boms = [
+    {id:1,name:'Flange Assembly Kit',cat:'Assembly',desc:'Standard flange bolt assembly',items:[
+      {product:'Hex Bolt M12×60',qty:8,unit:'Piece'},{product:'Hex Nut M10',qty:8,unit:'Piece'},
+      {product:'Flat Washer M10',qty:16,unit:'Piece'},{product:'Spring Washer M10',qty:8,unit:'Piece'},
+    ],date:new Date().toISOString()},
+    {id:2,name:'Sheet Metal Fastener Kit',cat:'Kit',desc:'Standard sheet metal assembly kit',items:[
+      {product:'Self-Tapping Screw 4.2×16',qty:50,unit:'Piece'},{product:'Flat Washer M10',qty:50,unit:'Piece'},
+    ],date:new Date().toISOString()},
+  ];
+  DB.set('boms', boms);
+
+  // Activity log
+  DB.set('activity', [
+    {icon:'📥',text:'New enquiry from Suresh Kumar — 10,000 Self-Tapping Screws',time:new Date().toISOString(),color:'var(--accent)'},
+    {icon:'📦',text:'Order #001 moved to Processing',time:new Date(Date.now()-3600000).toISOString(),color:'var(--amber)'},
+    {icon:'✅',text:'Order #003 marked as Delivered',time:new Date(Date.now()-86400000).toISOString(),color:'var(--green)'},
+    {icon:'⚠️',text:'Stock alert: Clinching Nut M6 below minimum',time:new Date(Date.now()-86400000*2).toISOString(),color:'var(--red)'},
+    {icon:'👥',text:'New customer added: Amit Patel — Patel Engineering',time:new Date(Date.now()-86400000*3).toISOString(),color:'var(--purple)'},
+  ]);
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+const pageNames = {
+  dashboard:'Dashboard',enquiries:'Enquiries',customers:'Customers',
+  quotations:'Quotations',orders:'Orders',inventory:'Inventory & Stock',
+  products:'Products & Sizes',bom:'BOM Manager',suppliers:'Suppliers',
+  requirements:'Requirement Analysis',excel:'Excel Import',analytics:'Analytics'
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  const nav = document.querySelector(`[data-page="${page}"]`);
+  if(nav) nav.classList.add('active');
+  document.getElementById('topbarTitle').textContent = pageNames[page]||page;
+  onPageOpen(page);
+}
+
+function onPageOpen(page) {
+  if(page==='dashboard')    renderDashboard();
+  if(page==='enquiries')    renderEnquiries();
+  if(page==='customers')    renderCustomers();
+  if(page==='quotations')   renderQuotations();
+  if(page==='orders')       renderOrders();
+  if(page==='inventory')    renderInventory();
+  if(page==='products')     renderProductsPage();
+  if(page==='bom')          renderBOM();
+  if(page==='suppliers')    renderSuppliers();
+  if(page==='requirements') renderRequirements();
+  if(page==='analytics')    renderAnalytics();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.page));
+});
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const enqs    = DB.get('enquiries');
+  const orders  = DB.get('orders');
+  const custs   = DB.get('customers');
+  const inv     = DB.get('inventory');
+
+  const totalRev = orders.reduce((s,o)=>s+(o.amount||0),0);
+  const newEnqs  = enqs.filter(e=>e.status==='New').length;
+  const lowStock = inv.filter(i=>i.stock<=i.minStock).length;
+
+  document.getElementById('dashMetrics').innerHTML = `
+    <div class="metric"><div class="metric-icon">💰</div>
+      <div class="metric-label">Total Revenue</div>
+      <div class="metric-value">₹${fmtNum(totalRev)}</div>
+      <div class="metric-trend trend-up">↑ 12% this month</div>
+    </div>
+    <div class="metric"><div class="metric-icon">📥</div>
+      <div class="metric-label">New Enquiries</div>
+      <div class="metric-value">${newEnqs}</div>
+      <div class="metric-sub">${enqs.length} total</div>
+    </div>
+    <div class="metric"><div class="metric-icon">📦</div>
+      <div class="metric-label">Active Orders</div>
+      <div class="metric-value">${orders.filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled').length}</div>
+      <div class="metric-sub">${orders.length} total</div>
+    </div>
+    <div class="metric"><div class="metric-icon">👥</div>
+      <div class="metric-label">Customers</div>
+      <div class="metric-value">${custs.length}</div>
+      <div class="metric-sub">${custs.filter(c=>c.status==='Active').length} active</div>
+    </div>
+    <div class="metric"><div class="metric-icon">⚠️</div>
+      <div class="metric-label">Low Stock Items</div>
+      <div class="metric-value" style="color:${lowStock>0?'var(--red)':'var(--green)'}">${lowStock}</div>
+      <div class="metric-sub">${inv.length} products tracked</div>
+    </div>`;
+
+  // Activity
+  const acts = DB.get('activity');
+  document.getElementById('activityList').innerHTML = acts.slice(0,6).map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div><div class="activity-text">${a.text}</div><div class="activity-time">${timeAgo(a.time)}</div></div>
+    </div>`).join('');
+
+  // Stock alerts
+  const low = inv.filter(i=>i.stock<=i.minStock).slice(0,5);
+  document.getElementById('stockAlertList').innerHTML = low.length
+    ? low.map(i=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.78rem;font-weight:500;color:var(--text)">${i.productName}</div>
+        <div style="font-size:.68rem;color:var(--text3)">${i.cat}</div></div>
+        <div style="text-align:right">
+          <div style="font-size:.78rem;font-weight:600;color:${i.stock===0?'var(--red)':'var(--amber)'}">${i.stock} ${i.unit}</div>
+          <div style="font-size:.65rem;color:var(--text3)">Min: ${i.minStock}</div>
+        </div></div>`).join('')
+    : '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">All stock levels OK</div></div>';
+
+  // Revenue chart
+  setTimeout(() => {
+    renderRevenueChart();
+    renderTopProductsChart();
+    updateBadges();
+  }, 100);
+}
+
+function renderRevenueChart() {
+  const ctx = document.getElementById('revenueChart');
+  if(!ctx) return;
+  const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+  const data   = [42000,38000,55000,61000,58000,72000,68000,79000,85000,91000,88000,95000];
+  if(ctx._chart) ctx._chart.destroy();
+  ctx._chart = new Chart(ctx,{
+    type:'line',
+    data:{labels:months,datasets:[{
+      label:'Revenue (₹)',data,
+      borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.1)',
+      borderWidth:2,pointRadius:3,pointBackgroundColor:'#3b82f6',tension:.4,fill:true
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10}}},
+               y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10},callback:v=>'₹'+fmtNum(v)}}}}
+  });
+}
+
+function renderTopProductsChart() {
+  const ctx = document.getElementById('topProductsChart');
+  if(!ctx) return;
+  const enqs = DB.get('enquiries');
+  const cnt  = {};
+  enqs.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1});
+  const labels = Object.keys(cnt);
+  const vals   = Object.values(cnt);
+  const colors = ['#3b82f6','#22c55e','#f59e0b','#a78bfa','#f97316','#14b8a6'];
+  if(ctx._chart) ctx._chart.destroy();
+  ctx._chart = new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:colors,borderColor:'rgba(0,0,0,0)',borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#9aa0ad',font:{size:11},padding:10}}}}
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// ENQUIRIES
+// ══════════════════════════════════════════════════════
+function renderEnquiries() {
+  const q  = (document.getElementById('enqSearch')?.value||'').toLowerCase();
+  const st = document.getElementById('enqStatus')?.value||'';
+  let list = DB.get('enquiries');
+  if(q) list = list.filter(e=>e.customer.toLowerCase().includes(q)||e.product.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q));
+  if(st) list = list.filter(e=>e.status===st);
+  list = list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('enqTable').innerHTML = list.length
+    ? list.map(e=>`<tr>
+        <td class="bold" style="font-family:var(--mono)">#${e.id}</td>
+        <td class="bold">${e.customer}<div style="font-size:.68rem;color:var(--text3)">${e.company||''}</div></td>
+        <td>${e.product}</td>
+        <td>${e.qty} ${e.unit}</td>
+        <td><span class="badge badge-blue">${e.cat}</span></td>
+        <td style="font-family:var(--mono);font-size:.7rem">${fmtDate(e.date)}</td>
+        <td>${statusBadge(e.status)}</td>
+        <td>${priorityBadge(e.priority)}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="editEnquiry(${e.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('enquiries',${e.id},renderEnquiries)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No enquiries found</td></tr>';
+  updateBadges();
+}
+
+function saveEnquiry(editId) {
+  const data = {
+    customer: v('enq-customer'), phone: v('enq-phone'), email: v('enq-email'),
+    company: v('enq-company'), cat: v('enq-cat'), product: v('enq-product'),
+    qty: +v('enq-qty'), unit: v('enq-unit'), priority: v('enq-priority'),
+    status: v('enq-status'), notes: v('enq-notes'), date: new Date().toISOString(),
+  };
+  if(!data.customer||!data.product) return toast('Customer and product are required','error');
+  if(editId) { DB.update('enquiries',editId,data); }
+  else { data.id=DB.nextId('enquiries'); DB.push('enquiries',data); logActivity('📥',`New enquiry from ${data.customer} — ${data.qty} ${data.product}`,'var(--accent)'); }
+  closeModal('enqModal');
+  renderEnquiries();
+  toast('Enquiry saved');
+}
+
+function editEnquiry(id) {
+  const e = DB.get('enquiries').find(x=>x.id===id);
+  if(!e) return;
+  sv('enq-customer',e.customer); sv('enq-phone',e.phone); sv('enq-email',e.email);
+  sv('enq-company',e.company); sv('enq-cat',e.cat); sv('enq-product',e.product);
+  sv('enq-qty',e.qty); sv('enq-unit',e.unit); sv('enq-priority',e.priority);
+  sv('enq-status',e.status); sv('enq-notes',e.notes);
+  openModal('enqModal');
+  document.querySelector('#enqModal .btn-primary').onclick = ()=>saveEnquiry(id);
+}
+
+// ══════════════════════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════════════════════
+function renderCustomers() {
+  const q = (document.getElementById('custSearch')?.value||'').toLowerCase();
+  let list = DB.get('customers');
+  if(q) list = list.filter(c=>c.name.toLowerCase().includes(q)||c.company.toLowerCase().includes(q)||c.city.toLowerCase().includes(q));
+  document.getElementById('custTable').innerHTML = list.length
+    ? list.map(c=>`<tr>
+        <td class="bold">${c.name}</td>
+        <td>${c.company}</td>
+        <td style="font-family:var(--mono);font-size:.72rem">${c.phone}</td>
+        <td style="font-size:.72rem">${c.email||'—'}</td>
+        <td>${c.city}</td>
+        <td><span class="badge badge-purple">${c.industry}</span></td>
+        <td style="text-align:center">${c.totalOrders||0}</td>
+        <td>${c.status==='Active'?'<span class="badge badge-green">Active</span>':c.status==='Prospect'?'<span class="badge badge-amber">Prospect</span>':'<span class="badge badge-gray">Inactive</span>'}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="editCustomer(${c.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('customers',${c.id},renderCustomers)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No customers found</td></tr>';
+  // Also refresh selects
+  refreshCustomerSelects();
+}
+
+function saveCustomer(editId) {
+  const data = {
+    name:v('cust-name'),company:v('cust-company'),phone:v('cust-phone'),email:v('cust-email'),
+    city:v('cust-city'),industry:v('cust-industry'),gst:v('cust-gst'),status:v('cust-status'),
+    address:v('cust-address'),totalOrders:0
+  };
+  if(!data.name||!data.company) return toast('Name and company are required','error');
+  if(editId) DB.update('customers',editId,data);
+  else { data.id=DB.nextId('customers'); DB.push('customers',data); logActivity('👥',`New customer: ${data.name} — ${data.company}`,'var(--purple)'); }
+  closeModal('custModal'); renderCustomers(); toast('Customer saved');
+}
+
+function editCustomer(id) {
+  const c = DB.get('customers').find(x=>x.id===id);
+  if(!c) return;
+  ['name','company','phone','email','city','industry','gst','status','address'].forEach(f=>sv('cust-'+f,c[f]||''));
+  openModal('custModal');
+  document.querySelector('#custModal .btn-primary').onclick = ()=>saveCustomer(id);
+}
+
+// ══════════════════════════════════════════════════════
+// QUOTATIONS
+// ══════════════════════════════════════════════════════
+let quotLineCount = 0;
+function renderQuotations() {
+  const q = (document.getElementById('quotSearch')?.value||'').toLowerCase();
+  let list = DB.get('quotations');
+  if(q) list = list.filter(x=>x.customer.toLowerCase().includes(q));
+  document.getElementById('quotTable').innerHTML = list.length
+    ? list.map(qt=>`<tr>
+        <td class="bold" style="font-family:var(--mono)">QT-${String(qt.id).padStart(3,'0')}</td>
+        <td class="bold">${qt.customer}</td>
+        <td style="font-size:.72rem">${qt.items?.length||0} item(s)</td>
+        <td class="bold">₹${fmtNum(qt.amount)}</td>
+        <td style="font-family:var(--mono);font-size:.7rem">${fmtDate(qt.date)}</td>
+        <td style="font-family:var(--mono);font-size:.7rem">${qt.valid||'—'}</td>
+        <td>${statusBadge(qt.status)}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="printQuotation(${qt.id})">🖨</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('quotations',${qt.id},renderQuotations)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">No quotations found</td></tr>';
+}
+
+function addQuotLine() {
+  const id = ++quotLineCount;
+  const prods = DB.get('products');
+  const opts = prods.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  const div = document.createElement('div');
+  div.id = 'ql-'+id;
+  div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end';
+  div.innerHTML = `
+    <select class="form-select" onchange="calcQuotTotal()"><option value="">— Product —</option>${opts}</select>
+    <input type="number" class="form-input" placeholder="Qty" oninput="calcQuotTotal()">
+    <input type="number" class="form-input" placeholder="Price ₹" oninput="calcQuotTotal()">
+    <div class="form-input" style="background:var(--bg3);display:flex;align-items:center;font-family:var(--mono);font-size:.75rem" id="ql-total-${id}">₹0</div>
+    <button class="btn btn-danger btn-sm" onclick="document.getElementById('ql-${id}').remove();calcQuotTotal()">✕</button>`;
+  document.getElementById('quotLines').appendChild(div);
+}
+
+function calcQuotTotal() {
+  let total = 0;
+  document.querySelectorAll('#quotLines > div').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const qty    = parseFloat(inputs[0]?.value)||0;
+    const price  = parseFloat(inputs[1]?.value)||0;
+    total += qty * price;
+  });
+  document.getElementById('quotTotal').textContent = '₹'+fmtNum(total);
+}
+
+function saveQuotation() {
+  const customer = v('quot-customer');
+  if(!customer) return toast('Select a customer','error');
+  const items = [];
+  document.querySelectorAll('#quotLines > div').forEach(row => {
+    const sel   = row.querySelector('select')?.value;
+    const inputs = row.querySelectorAll('input');
+    const qty   = parseFloat(inputs[0]?.value)||0;
+    const price = parseFloat(inputs[1]?.value)||0;
+    if(sel&&qty) items.push({product:sel,qty,price,total:qty*price});
+  });
+  const amount = items.reduce((s,i)=>s+i.total,0);
+  const data = {id:DB.nextId('quotations'),customer,items,amount,date:new Date().toISOString(),valid:v('quot-valid'),terms:v('quot-terms'),status:v('quot-status'),notes:v('quot-notes')};
+  DB.push('quotations',data);
+  closeModal('quotModal'); renderQuotations(); toast('Quotation saved');
+  document.getElementById('quotLines').innerHTML = '';
+  quotLineCount = 0;
+}
+
+function printQuotation(id) {
+  const qt = DB.get('quotations').find(x=>x.id===id);
+  if(!qt) return;
+  const win = window.open('','_blank');
+  win.document.write(`<html><head><title>Quotation QT-${String(id).padStart(3,'0')}</title>
+  <style>body{font-family:sans-serif;padding:40px;max-width:800px;margin:0 auto}
+  h1{color:#0C1F3F}table{width:100%;border-collapse:collapse;margin:20px 0}
+  th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f5f5}
+  .total{font-size:1.2rem;font-weight:700;text-align:right}</style></head>
+  <body>
+  <h1>A&C Enterprise</h1><p>Thane Wagle Estate, Mumbai | GST: 27CAZPN2195L1ZO</p><hr>
+  <h2>Quotation QT-${String(id).padStart(3,'0')}</h2>
+  <p><b>Customer:</b> ${qt.customer} | <b>Date:</b> ${fmtDate(qt.date)} | <b>Valid Until:</b> ${qt.valid||'N/A'}</p>
+  <table><thead><tr><th>Product</th><th>Qty</th><th>Price/Unit</th><th>Total</th></tr></thead>
+  <tbody>${qt.items.map(i=>`<tr><td>${i.product}</td><td>${i.qty}</td><td>₹${i.price}</td><td>₹${fmtNum(i.total)}</td></tr>`).join('')}</tbody>
+  </table><p class="total">Grand Total: ₹${fmtNum(qt.amount)}</p>
+  <p><b>Terms:</b> ${qt.terms||'N/A'}</p><p><b>Notes:</b> ${qt.notes||'N/A'}</p>
+  <script>window.print()<\/script></body></html>`);
+}
+
+// ══════════════════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════════════════
+function renderOrders() {
+  const q  = (document.getElementById('ordSearch')?.value||'').toLowerCase();
+  const st = document.getElementById('ordStatus')?.value||'';
+  let list = DB.get('orders');
+  if(q) list = list.filter(o=>o.customer.toLowerCase().includes(q)||o.product.toLowerCase().includes(q));
+  if(st) list = list.filter(o=>o.status===st);
+  list = list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('ordTable').innerHTML = list.length
+    ? list.map(o=>`<tr>
+        <td class="bold" style="font-family:var(--mono)">ORD-${String(o.id).padStart(3,'0')}</td>
+        <td class="bold">${o.customer}</td>
+        <td style="font-size:.72rem">${o.product}<div style="font-size:.65rem;color:var(--text3)">Qty: ${o.qty}</div></td>
+        <td class="bold">₹${fmtNum(o.amount)}</td>
+        <td style="font-family:var(--mono);font-size:.7rem">${fmtDate(o.date)}</td>
+        <td style="font-family:var(--mono);font-size:.7rem">${o.delivery||'—'}</td>
+        <td>${orderStatusBadge(o.status)}</td>
+        <td style="display:flex;gap:6px">
+          <select class="form-select" style="padding:4px 8px;font-size:.7rem" onchange="updateOrderStatus(${o.id},this.value)">
+            <option>Confirmed</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('orders',${o.id},renderOrders)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">No orders found</td></tr>';
+}
+
+function updateOrderStatus(id, status) {
+  DB.update('orders',id,{status});
+  logActivity('📦',`Order ORD-${String(id).padStart(3,'0')} moved to ${status}`,'var(--amber)');
+  toast(`Order updated to ${status}`);
+}
+
+function saveOrder() {
+  const customer = v('ord-customer');
+  const product  = v('ord-product');
+  const qty      = +v('ord-qty');
+  const price    = +v('ord-price');
+  if(!customer||!product||!qty) return toast('Fill required fields','error');
+  const data = {id:DB.nextId('orders'),customer,product,qty,price,amount:qty*price,
+    date:new Date().toISOString(),delivery:v('ord-delivery'),status:v('ord-status'),notes:v('ord-notes')};
+  DB.push('orders',data);
+  logActivity('📦',`New order from ${customer} — ${qty} ${product}`,'var(--green)');
+  closeModal('orderModal'); renderOrders(); toast('Order placed');
+}
+
+// ══════════════════════════════════════════════════════
+// INVENTORY
+// ══════════════════════════════════════════════════════
+function renderInventory() {
+  const q  = (document.getElementById('invSearch')?.value||'').toLowerCase();
+  const cat = document.getElementById('invCat')?.value||'';
+  const alert = document.getElementById('invAlert')?.value||'';
+  let list = DB.get('inventory');
+  if(q)  list = list.filter(i=>i.productName.toLowerCase().includes(q)||i.mat.toLowerCase().includes(q));
+  if(cat) list = list.filter(i=>i.cat===cat);
+  if(alert==='low')  list = list.filter(i=>i.stock>0&&i.stock<=i.minStock);
+  if(alert==='out')  list = list.filter(i=>i.stock===0);
+  if(alert==='ok')   list = list.filter(i=>i.stock>i.minStock);
+
+  const totalVal = DB.get('products').reduce((s,p)=>{
+    const inv=DB.get('inventory').find(i=>i.productId===p.id);
+    return s+(inv?inv.stock*p.price:0);
+  },0);
+
+  document.getElementById('invMetrics').innerHTML = `
+    <div class="metric"><div class="metric-icon">💰</div>
+      <div class="metric-label">Inventory Value</div>
+      <div class="metric-value">₹${fmtNum(totalVal)}</div>
+    </div>
+    <div class="metric"><div class="metric-icon">📦</div>
+      <div class="metric-label">Total SKUs</div>
+      <div class="metric-value">${list.length}</div>
+    </div>
+    <div class="metric"><div class="metric-icon">⚠️</div>
+      <div class="metric-label">Low Stock</div>
+      <div class="metric-value" style="color:var(--amber)">${DB.get('inventory').filter(i=>i.stock>0&&i.stock<=i.minStock).length}</div>
+    </div>
+    <div class="metric"><div class="metric-icon">🚫</div>
+      <div class="metric-label">Out of Stock</div>
+      <div class="metric-value" style="color:var(--red)">${DB.get('inventory').filter(i=>i.stock===0).length}</div>
+    </div>`;
+
+  document.getElementById('invTable').innerHTML = list.length
+    ? list.map(i=>{
+        const pct = Math.min(100,(i.stock/Math.max(i.minStock*3,1))*100);
+        const col = i.stock===0?'var(--red)':i.stock<=i.minStock?'var(--amber)':'var(--green)';
+        return `<tr>
+          <td class="bold">${i.productName}</td>
+          <td><span class="badge badge-blue">${i.cat}</span></td>
+          <td style="font-family:var(--mono);font-size:.72rem">${i.size||'—'}</td>
+          <td>${i.mat||'—'}</td>
+          <td>
+            <div class="stock-level">
+              <span style="font-weight:600;color:${col};font-family:var(--mono);font-size:.8rem;min-width:50px">${i.stock}</span>
+              <div class="stock-bar"><div class="progress"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div></div>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-size:.72rem">${i.minStock}</td>
+          <td>${i.unit}</td>
+          <td style="font-family:var(--mono);font-size:.7rem">${i.location||'—'}</td>
+          <td>${i.stock===0?'<span class="badge badge-red">Out</span>':i.stock<=i.minStock?'<span class="badge badge-amber">Low</span>':'<span class="badge badge-green">OK</span>'}</td>
+          <td style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" onclick="quickStockIn(${i.id})">+</button>
+            <button class="btn btn-danger btn-sm" onclick="quickStockOut(${i.id})">−</button>
+          </td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text3)">No inventory items found</td></tr>';
+
+  // Populate stock product select
+  const sel = document.getElementById('stock-product');
+  if(sel) {
+    sel.innerHTML = '<option value="">— Select Product —</option>' +
+      DB.get('inventory').map(i=>`<option value="${i.id}">${i.productName}</option>`).join('');
+  }
+}
+
+function adjustStock() {
+  const invId = +v('stock-product');
+  const qty   = +v('stock-qty');
+  const type  = v('stock-type');
+  const reason = v('stock-reason');
+  if(!invId||!qty) return toast('Select product and quantity','error');
+  const inv  = DB.get('inventory');
+  const item = inv.find(i=>i.id===invId);
+  if(!item) return;
+  let newStock = item.stock;
+  if(type==='in')  newStock += qty;
+  if(type==='out') newStock = Math.max(0,newStock-qty);
+  if(type==='set') newStock = qty;
+  DB.update('inventory',invId,{stock:newStock});
+  logActivity('🏭',`Stock ${type} — ${item.productName}: ${type==='set'?'set to ':type==='in'?'+':'−'}${qty} (${reason})`,'var(--teal)');
+  closeModal('stockModal'); renderInventory(); toast('Stock updated');
+}
+
+function quickStockIn(id) {
+  const inv = DB.get('inventory').find(i=>i.id===id);
+  if(!inv) return;
+  const qty = parseInt(prompt(`Stock IN for ${inv.productName}\nCurrent: ${inv.stock}\nAdd quantity:`,'0'));
+  if(isNaN(qty)||qty<=0) return;
+  DB.update('inventory',id,{stock:inv.stock+qty});
+  renderInventory(); toast(`+${qty} added to ${inv.productName}`);
+}
+function quickStockOut(id) {
+  const inv = DB.get('inventory').find(i=>i.id===id);
+  if(!inv) return;
+  const qty = parseInt(prompt(`Stock OUT for ${inv.productName}\nCurrent: ${inv.stock}\nRemove quantity:`,'0'));
+  if(isNaN(qty)||qty<=0) return;
+  DB.update('inventory',id,{stock:Math.max(0,inv.stock-qty)});
+  renderInventory(); toast(`−${qty} removed from ${inv.productName}`);
+}
+
+// ══════════════════════════════════════════════════════
+// PRODUCTS
+// ══════════════════════════════════════════════════════
+function renderProductsPage() {
+  const q  = (document.getElementById('prodSearch')?.value||'').toLowerCase();
+  const cat = document.getElementById('prodCat')?.value||'';
+  let list = DB.get('products');
+  if(q)   list = list.filter(p=>p.name.toLowerCase().includes(q)||p.mat.toLowerCase().includes(q)||p.std.toLowerCase().includes(q));
+  if(cat) list = list.filter(p=>p.cat===cat);
+  document.getElementById('prodTable').innerHTML = list.length
+    ? list.map(p=>`<tr>
+        <td class="bold">${p.name}</td>
+        <td><span class="badge badge-blue">${p.cat}</span></td>
+        <td style="font-family:var(--mono);font-size:.7rem">${p.std||'—'}</td>
+        <td>${p.mat||'—'}</td>
+        <td style="font-family:var(--mono);font-size:.72rem">${p.size||''}${p.length?'×'+p.length:''}</td>
+        <td style="font-family:var(--mono);font-size:.7rem">${p.grade||'—'}</td>
+        <td class="bold" style="font-family:var(--mono)">₹${p.price||0}</td>
+        <td>${p.unit||'Piece'}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="editProduct(${p.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('products',${p.id},renderProductsPage)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No products found</td></tr>';
+  // Refresh order product select
+  refreshProductSelects();
+}
+
+function saveProduct(editId) {
+  const data = {
+    name:v('prod-name'),cat:v('prod-cat'),std:v('prod-std'),mat:v('prod-mat'),
+    grade:v('prod-grade'),coat:v('prod-coat'),size:v('prod-size'),length:v('prod-length'),
+    head:v('prod-head'),pitch:v('prod-pitch'),price:+v('prod-price'),unit:v('prod-unit'),
+    moq:+v('prod-moq'),hsn:v('prod-hsn'),desc:v('prod-desc')
+  };
+  if(!data.name) return toast('Product name required','error');
+  if(editId) { DB.update('products',editId,data); }
+  else {
+    data.id = DB.nextId('products');
+    DB.push('products',data);
+    // Add to inventory
+    DB.push('inventory',{id:data.id,productId:data.id,productName:data.name,cat:data.cat,size:data.size,mat:data.mat,stock:0,minStock:100,unit:data.unit,location:'—'});
+  }
+  closeModal('prodModal'); renderProductsPage(); toast('Product saved');
+}
+
+function editProduct(id) {
+  const p = DB.get('products').find(x=>x.id===id);
+  if(!p) return;
+  ['name','cat','std','mat','grade','coat','size','length','head','pitch','price','unit','moq','hsn','desc'].forEach(f=>sv('prod-'+f,p[f]||''));
+  openModal('prodModal');
+  document.querySelector('#prodModal .btn-primary').onclick = ()=>saveProduct(id);
+}
+
+// ══════════════════════════════════════════════════════
+// BOM
+// ══════════════════════════════════════════════════════
+let bomLineCount = 0;
+let selectedBOM = null;
+
+function renderBOM() {
+  const q = (document.getElementById('bomSearch')?.value||'').toLowerCase();
+  let list = DB.get('boms');
+  if(q) list = list.filter(b=>b.name.toLowerCase().includes(q));
+  document.getElementById('bomList').innerHTML = list.length
+    ? list.map(b=>`<div style="padding:10px 12px;border-radius:var(--r);cursor:pointer;border:1px solid ${selectedBOM===b.id?'var(--accent)':'transparent'};background:${selectedBOM===b.id?'var(--accent-s)':'transparent'};transition:all .15s"
+        onclick="selectBOM(${b.id})" class="bom-list-item">
+        <div style="font-size:.82rem;font-weight:600;color:var(--text)">${b.name}</div>
+        <div style="font-size:.7rem;color:var(--text3);margin-top:3px">${b.items.length} components · ${b.cat}</div>
+      </div>`).join('')
+    : '<div class="empty"><div class="empty-icon">🗂️</div><div class="empty-title">No BOMs yet</div></div>';
+}
+
+function selectBOM(id) {
+  selectedBOM = id;
+  const bom = DB.get('boms').find(b=>b.id===id);
+  if(!bom) return;
+  renderBOM();
+  document.getElementById('bomDetailActions').innerHTML = `
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportBOM(${id})">⬇ Export</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteRecord('boms',${id},()=>{selectedBOM=null;renderBOM();document.getElementById('bomDetail').innerHTML='<div class=empty><div class=empty-icon>🗂️</div></div>'})">✕ Delete</button>
+    </div>`;
+  document.getElementById('bomDetail').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:4px">${bom.name}</div>
+      <div style="font-size:.75rem;color:var(--text3)">${bom.desc||'No description'} · ${bom.cat}</div>
+    </div>
+    <div style="background:var(--bg2);border-radius:var(--r);overflow:hidden">
+      <div style="padding:8px 14px;border-bottom:1px solid var(--border);display:flex;font-family:var(--mono);font-size:.62px;text-transform:uppercase;color:var(--text3);gap:0">
+        <div style="flex:1">Component</div><div style="width:80px;text-align:center">Qty</div><div style="width:80px;text-align:right">Unit</div>
+      </div>
+      ${bom.items.map(item=>`
+        <div class="bom-row">
+          <span class="bom-indent">├─</span>
+          <span class="bom-name">${item.product}</span>
+          <span class="bom-qty">${item.qty}</span>
+          <span class="bom-unit">${item.unit}</span>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:16px;padding:12px;background:var(--bg2);border-radius:var(--r)">
+      <div style="font-family:var(--mono);font-size:.62rem;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Estimated Cost</div>
+      ${bom.items.map(item=>{
+        const p = DB.get('products').find(x=>x.name===item.product);
+        const cost = p ? (p.price*item.qty) : 0;
+        return `<div style="display:flex;justify-content:space-between;font-size:.75rem;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text2)">${item.product} × ${item.qty}</span>
+          <span style="color:var(--text);font-family:var(--mono)">₹${fmtNum(cost)}</span>
+        </div>`;
+      }).join('')}
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;padding-top:8px;margin-top:4px">
+        <span>Total</span>
+        <span style="color:var(--accent);font-family:var(--mono)">₹${fmtNum(bom.items.reduce((s,item)=>{
+          const p=DB.get('products').find(x=>x.name===item.product);
+          return s+(p?p.price*item.qty:0);
+        },0))}</span>
+      </div>
+    </div>`;
+}
+
+function addBOMLine() {
+  const prods = DB.get('products');
+  const opts  = prods.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  const id    = ++bomLineCount;
+  const div   = document.createElement('div');
+  div.id = 'bl-'+id;
+  div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:center';
+  div.innerHTML = `
+    <select class="form-select"><option value="">— Product —</option>${opts}</select>
+    <input type="number" class="form-input" placeholder="Qty" value="1">
+    <select class="form-select"><option>Piece</option><option>Kg</option><option>Box</option></select>
+    <button class="btn btn-danger btn-sm" onclick="document.getElementById('bl-${id}').remove()">✕</button>`;
+  document.getElementById('bomLines').appendChild(div);
+}
+
+function saveBOM() {
+  const name = v('bom-name');
+  if(!name) return toast('BOM name required','error');
+  const items = [];
+  document.querySelectorAll('#bomLines > div').forEach(row=>{
+    const sel  = row.querySelector('select')?.value;
+    const qty  = parseFloat(row.querySelector('input')?.value)||1;
+    const unit = row.querySelectorAll('select')[1]?.value||'Piece';
+    if(sel) items.push({product:sel,qty,unit});
+  });
+  DB.push('boms',{id:DB.nextId('boms'),name,cat:v('bom-cat'),desc:v('bom-desc'),items,date:new Date().toISOString()});
+  closeModal('bomModal'); renderBOM(); toast('BOM created');
+  document.getElementById('bomLines').innerHTML=''; bomLineCount=0;
+}
+
+function exportBOM(id) {
+  const bom = DB.get('boms').find(b=>b.id===id)||DB.get('boms')[0];
+  if(!bom) return toast('No BOM selected','error');
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['BOM: '+bom.name,'',''],['Category:',bom.cat,''],['Description:',bom.desc,''],[''],
+    ['Component','Quantity','Unit'],
+    ...bom.items.map(i=>[i.product,i.qty,i.unit])
+  ]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'BOM');
+  XLSX.writeFile(wb,'BOM_'+bom.name.replace(/\s+/g,'_')+'.xlsx');
+  toast('BOM exported');
+}
+
+// ══════════════════════════════════════════════════════
+// SUPPLIERS
+// ══════════════════════════════════════════════════════
+function renderSuppliers() {
+  const q = (document.getElementById('supSearch')?.value||'').toLowerCase();
+  let list = DB.get('suppliers');
+  if(q) list = list.filter(s=>s.name.toLowerCase().includes(q)||s.city.toLowerCase().includes(q));
+  document.getElementById('supTable').innerHTML = list.length
+    ? list.map(s=>`<tr>
+        <td class="bold">${s.name}</td>
+        <td>${s.contact||'—'}</td>
+        <td style="font-family:var(--mono);font-size:.72rem">${s.phone}</td>
+        <td style="font-size:.72rem">${s.prods||'—'}</td>
+        <td style="text-align:center"><span style="font-family:var(--mono);font-size:.72rem">${s.lead||'—'} days</span></td>
+        <td>${s.rating||'—'}</td>
+        <td><span class="badge badge-green">Active</span></td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="editSupplier(${s.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('suppliers',${s.id},renderSuppliers)">✕</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">No suppliers found</td></tr>';
+}
+
+function saveSupplier(editId) {
+  const data = {name:v('sup-name'),contact:v('sup-contact'),phone:v('sup-phone'),email:v('sup-email'),city:v('sup-city'),lead:+v('sup-lead'),rating:v('sup-rating'),prods:v('sup-prods'),status:'Active'};
+  if(!data.name) return toast('Supplier name required','error');
+  if(editId) DB.update('suppliers',editId,data);
+  else { data.id=DB.nextId('suppliers'); DB.push('suppliers',data); }
+  closeModal('supModal'); renderSuppliers(); toast('Supplier saved');
+}
+
+function editSupplier(id) {
+  const s = DB.get('suppliers').find(x=>x.id===id);
+  if(!s) return;
+  ['name','contact','phone','email','city','lead','rating','prods'].forEach(f=>sv('sup-'+f,s[f]||''));
+  openModal('supModal');
+  document.querySelector('#supModal .btn-primary').onclick = ()=>saveSupplier(id);
+}
+
+// ══════════════════════════════════════════════════════
+// REQUIREMENT ANALYSIS
+// ══════════════════════════════════════════════════════
+function renderRequirements() {
+  // Populate customer select
+  const custSel = document.getElementById('reqCustomer');
+  if(custSel) {
+    custSel.innerHTML = '<option value="">— Select Customer —</option>' +
+      DB.get('customers').map(c=>`<option value="${c.name}">${c.name} — ${c.company}</option>`).join('');
+  }
+  filterReqProducts();
+
+  // Render history
+  const hist = DB.get('reqHistory')||[];
+  document.getElementById('reqHistTable').innerHTML = hist.length
+    ? hist.slice().reverse().slice(0,10).map(r=>`<tr>
+        <td style="font-family:var(--mono);font-size:.7rem">${fmtDate(r.date)}</td>
+        <td>${r.customer}</td>
+        <td>${r.product}</td>
+        <td>${r.qty}</td>
+        <td style="font-family:var(--mono);color:${r.stock>0?'var(--green)':'var(--red)'}">${r.stock}</td>
+        <td style="font-family:var(--mono);color:${r.gap>0?'var(--red)':'var(--green)'}">${r.gap>0?'+'+r.gap:'0'}</td>
+        <td>${r.gap>0?'<span class="badge badge-amber">Reorder</span>':'<span class="badge badge-green">OK</span>'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text3)">No analysis history</td></tr>';
+}
+
+function filterReqProducts() {
+  const cat  = v('reqCategory');
+  const list = DB.get('products').filter(p=>!cat||p.cat===cat);
+  const sel  = document.getElementById('reqProduct');
+  sel.innerHTML = '<option value="">— Select Product —</option>' +
+    list.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function analyseRequirement() {
+  const customer = v('reqCustomer');
+  const prodId   = +v('reqProduct');
+  const qty      = +v('reqQty');
+  if(!prodId||!qty) return toast('Select product and quantity','error');
+  const prod   = DB.get('products').find(p=>p.id===prodId);
+  const invItem= DB.get('inventory').find(i=>i.productId===prodId);
+  const stock  = invItem?.stock||0;
+  const gap    = Math.max(0,qty-stock);
+  const cost   = (prod?.price||0)*qty;
+  const sups   = DB.get('suppliers').filter(s=>(s.prods||'').toLowerCase().includes((prod?.cat||'').toLowerCase()));
+
+  document.getElementById('reqResult').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--bg2);padding:14px;border-radius:var(--r)">
+        <div style="font-family:var(--mono);font-size:.6rem;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Required</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--text)">${qty.toLocaleString()}</div>
+        <div style="font-size:.72rem;color:var(--text3)">${prod?.unit||'Piece'}</div>
+      </div>
+      <div style="background:var(--bg2);padding:14px;border-radius:var(--r)">
+        <div style="font-family:var(--mono);font-size:.6rem;text-transform:uppercase;color:var(--text3);margin-bottom:6px">In Stock</div>
+        <div style="font-size:1.4rem;font-weight:700;color:${stock>=qty?'var(--green)':'var(--amber)'}">${stock.toLocaleString()}</div>
+        <div style="font-size:.72rem;color:var(--text3)">${prod?.unit||'Piece'}</div>
+      </div>
+      <div style="background:${gap>0?'var(--red-s)':'var(--green-s)'};padding:14px;border-radius:var(--r);border:1px solid ${gap>0?'rgba(239,68,68,.2)':'rgba(34,197,94,.2)'}">
+        <div style="font-family:var(--mono);font-size:.6rem;text-transform:uppercase;color:${gap>0?'var(--red)':'var(--green)'};margin-bottom:6px">${gap>0?'Shortfall':'Surplus'}</div>
+        <div style="font-size:1.4rem;font-weight:700;color:${gap>0?'var(--red)':'var(--green)'}">${gap>0?gap.toLocaleString():'✓ Covered'}</div>
+      </div>
+      <div style="background:var(--bg2);padding:14px;border-radius:var(--r)">
+        <div style="font-family:var(--mono);font-size:.6rem;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Est. Cost</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--accent)">₹${fmtNum(cost)}</div>
+        <div style="font-size:.72rem;color:var(--text3)">@ ₹${prod?.price||0}/unit</div>
+      </div>
+    </div>
+    ${gap>0?`
+    <div style="background:var(--amber-s);border:1px solid rgba(245,158,11,.2);border-radius:var(--r);padding:14px;margin-bottom:12px">
+      <div style="font-size:.78rem;font-weight:600;color:var(--amber);margin-bottom:6px">⚠️ Reorder Required</div>
+      <div style="font-size:.75rem;color:var(--text2)">Need to order <strong>${gap}</strong> additional units. Est. reorder cost: <strong>₹${fmtNum(gap*(prod?.price||0))}</strong></div>
+    </div>`:
+    '<div style="background:var(--green-s);border:1px solid rgba(34,197,94,.2);border-radius:var(--r);padding:14px;margin-bottom:12px"><div style="font-size:.78rem;font-weight:600;color:var(--green)">✅ Sufficient Stock</div><div style="font-size:.75rem;color:var(--text2)">Current stock is sufficient to fulfil this requirement.</div></div>'}
+    ${sups.length?`
+    <div style="font-family:var(--mono);font-size:.62rem;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Suggested Suppliers</div>
+    ${sups.map(s=>`<div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--bg2);border-radius:var(--r);margin-bottom:6px">
+      <div><div style="font-size:.78rem;font-weight:600;color:var(--text)">${s.name}</div><div style="font-size:.68rem;color:var(--text3)">${s.city} · Lead: ${s.lead||'?'} days</div></div>
+      <div style="font-size:.75rem;color:var(--text3)">${s.rating||''}</div>
+    </div>`).join('')}`:''}
+    <button class="btn btn-primary btn-sm" style="width:100%;margin-top:8px" onclick="createEnquiryFromReq()">Create Enquiry</button>`;
+
+  // Save to history
+  const hist = DB.get('reqHistory')||[];
+  hist.push({date:new Date().toISOString(),customer:customer||'Unknown',product:prod?.name||'',qty,stock,gap});
+  DB.set('reqHistory',hist);
+  renderRequirements();
+}
+
+function createEnquiryFromReq() {
+  const prodId = +v('reqProduct');
+  const prod   = DB.get('products').find(p=>p.id===prodId);
+  if(!prod) return;
+  sv('enq-product', prod.name);
+  sv('enq-cat', prod.cat);
+  sv('enq-qty', v('reqQty'));
+  openModal('enqModal');
+  navigate('enquiries');
+}
+
+// ══════════════════════════════════════════════════════
+// EXCEL IMPORT
+// ══════════════════════════════════════════════════════
+let importData = [];
+let importType = '';
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('dragover'); }
+function handleDragLeave() { document.getElementById('dropzone').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+function handleFile(e) { const file = e.target.files[0]; if(file) processFile(file); }
+
+function processFile(file) {
+  importType = v('importType');
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result,{type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      if(data.length<2) return toast('File appears empty or has no data rows','error');
+      importData = data;
+      showImportPreview(data, importType);
+      document.getElementById('importStatus').innerHTML = `<span class="badge badge-green">✓ ${data.length-1} rows read from ${file.name}</span>`;
+    } catch(err) {
+      toast('Error reading file: '+err.message,'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showImportPreview(data, type) {
+  const card = document.getElementById('importPreviewCard');
+  const tbl  = document.getElementById('importPreviewTable');
+  const sub  = document.getElementById('importPreviewSub');
+  card.style.display = '';
+  sub.textContent = `${data.length-1} rows · ${type} import`;
+  const headers = data[0];
+  const rows    = data.slice(1,11); // preview first 10
+  tbl.innerHTML = `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${headers.map((_,i)=>`<td>${r[i]||''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function confirmImport() {
+  if(!importData.length) return;
+  const headers = importData[0];
+  const rows    = importData.slice(1).filter(r=>r.some(c=>c!==''));
+  const type    = importType;
+
+  if(type==='inventory') {
+    let count = 0;
+    rows.forEach(row => {
+      const obj = {};
+      headers.forEach((h,i)=>obj[h]=row[i]);
+      const inv = DB.get('inventory');
+      const existing = inv.find(i=>i.productName?.toLowerCase()===String(obj['Product Name']||obj['Name']||'').toLowerCase());
+      if(existing) { DB.update('inventory',existing.id,{stock:+obj['Stock']||+obj['Quantity']||existing.stock}); count++; }
+    });
+    toast(`${count} inventory records updated`);
+  } else if(type==='customers') {
+    let count = 0;
+    rows.forEach(row => {
+      const obj = {};
+      headers.forEach((h,i)=>obj[h]=row[i]);
+      const name = obj['Name']||obj['Customer Name']||'';
+      if(name) { DB.push('customers',{id:DB.nextId('customers'),name,company:obj['Company']||'',phone:obj['Phone']||'',email:obj['Email']||'',city:obj['City']||'',industry:obj['Industry']||'Other',status:'Active',totalOrders:0}); count++; }
+    });
+    toast(`${count} customers imported`);
+  } else if(type==='products') {
+    let count = 0;
+    rows.forEach(row => {
+      const obj = {};
+      headers.forEach((h,i)=>obj[h]=row[i]);
+      const name = obj['Name']||obj['Product Name']||'';
+      if(name) { const id=DB.nextId('products'); DB.push('products',{id,name,cat:obj['Category']||'Bolts',std:obj['Standard']||'',mat:obj['Material']||'Steel',price:+obj['Price']||0,unit:obj['Unit']||'Piece',moq:+obj['MOQ']||100,hsn:obj['HSN']||'7318',desc:''}); DB.push('inventory',{id,productId:id,productName:name,cat:obj['Category']||'Bolts',size:obj['Size']||'',mat:obj['Material']||'Steel',stock:+obj['Stock']||0,minStock:100,unit:obj['Unit']||'Piece',location:'—'}); count++; }
+    });
+    toast(`${count} products imported`);
+  } else {
+    toast(`${rows.length} rows processed`);
+  }
+  cancelImport();
+}
+
+function cancelImport() {
+  importData = [];
+  document.getElementById('importPreviewCard').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+}
+
+function downloadTemplate(type) {
+  const templates = {
+    inventory:[['Product Name','Category','Stock','Unit','Min Stock','Location'],['Hex Bolt M10×50','Bolts',500,'Piece',100,'A1']],
+    customers:[['Name','Company','Phone','Email','City','Industry'],['Rajesh Sharma','Sharma Industries','+91 98765 43210','rajesh@sharma.com','Mumbai','Manufacturing']],
+    orders:[['Customer','Product','Quantity','Unit Price','Delivery Date','Notes'],['Rajesh Sharma','Hex Bolt M10×50',1000,2.50,'2025-08-01','']],
+    prices:[['Product Name','Category','Price','Unit','HSN','Valid From'],['Hex Bolt M10×50','Bolts',2.50,'Piece','7318','2025-01-01']],
+  };
+  const data = templates[type]||[];
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Data');
+  XLSX.writeFile(wb,'AC_'+type+'_template.xlsx');
+  toast('Template downloaded');
+}
+
+// ══════════════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════════════
+function renderAnalytics() {
+  const cats  = ['Bolts','Nuts','Washers','Screws','Blind Rivets','Blind Nuts'];
+  const enqs  = DB.get('enquiries');
+  const orders= DB.get('orders');
+  const custs = DB.get('customers');
+
+  setTimeout(()=>{
+    // Sales by category
+    const catCtx = document.getElementById('catSalesChart');
+    if(catCtx){ if(catCtx._chart)catCtx._chart.destroy();
+      catCtx._chart = new Chart(catCtx,{type:'bar',
+        data:{labels:cats,datasets:[{label:'Enquiries',data:cats.map(c=>enqs.filter(e=>e.cat===c).length),backgroundColor:'rgba(59,130,246,.7)',borderColor:'#3b82f6',borderWidth:1}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+          scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10}}},
+                   y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10}}}}}});}
+
+    // Enquiry funnel
+    const fCtx = document.getElementById('funnelChart');
+    if(fCtx){ if(fCtx._chart)fCtx._chart.destroy();
+      const statuses = ['New','In Progress','Quoted','Won','Lost'];
+      fCtx._chart = new Chart(fCtx,{type:'doughnut',
+        data:{labels:statuses,datasets:[{data:statuses.map(s=>enqs.filter(e=>e.status===s).length),backgroundColor:['#3b82f6','#f59e0b','#a78bfa','#22c55e','#ef4444'],borderWidth:0}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#9aa0ad',font:{size:11}}}}}});}
+
+    // Turnover
+    const tCtx = document.getElementById('turnoverChart');
+    if(tCtx){ if(tCtx._chart)tCtx._chart.destroy();
+      tCtx._chart = new Chart(tCtx,{type:'bar',
+        data:{labels:cats,datasets:[{label:'Units sold',data:[5000,2000,8000,10000,3000,1500],backgroundColor:'rgba(34,197,94,.6)',borderColor:'#22c55e',borderWidth:1}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+          scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10}}},
+                   y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6472',font:{size:10}}}}}});}
+
+    // Order status
+    const oCtx = document.getElementById('orderStatusChart');
+    if(oCtx){ if(oCtx._chart)oCtx._chart.destroy();
+      const oStats = ['Confirmed','Processing','Shipped','Delivered','Cancelled'];
+      oCtx._chart = new Chart(oCtx,{type:'doughnut',
+        data:{labels:oStats,datasets:[{data:oStats.map(s=>orders.filter(o=>o.status===s).length),backgroundColor:['#3b82f6','#f59e0b','#a78bfa','#22c55e','#ef4444'],borderWidth:0}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#9aa0ad',font:{size:11}}}}}});}
+  },100);
+
+  // Top customers
+  const topCusts = custs.sort((a,b)=>(b.totalOrders||0)-(a.totalOrders||0)).slice(0,5);
+  document.getElementById('topCustList').innerHTML = topCusts.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font-family:var(--mono);font-size:.72rem;color:var(--text3);width:16px">${i+1}</div>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-s);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">${c.name.charAt(0)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.78rem;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</div>
+        <div style="font-size:.68rem;color:var(--text3)">${c.company}</div>
+      </div>
+      <div style="font-family:var(--mono);font-size:.72rem;color:var(--text2)">${c.totalOrders||0} orders</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function v(id)  { const el=document.getElementById(id); return el?(el.value||''):''; }
+function sv(id,val) { const el=document.getElementById(id); if(el){if(el.tagName==='SELECT'){const opt=[...el.options].find(o=>o.value===String(val));if(opt)opt.selected=true;}else el.value=val||'';} }
+function fmtNum(n)  { return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:0}); }
+function fmtDate(d) { try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}catch{return d||'—'} }
+function timeAgo(d) {
+  const diff = Date.now()-new Date(d);
+  if(diff<3600000) return Math.floor(diff/60000)+'m ago';
+  if(diff<86400000) return Math.floor(diff/3600000)+'h ago';
+  return Math.floor(diff/86400000)+'d ago';
+}
+function statusBadge(s) {
+  const m={New:'badge-blue','In Progress':'badge-amber',Quoted:'badge-purple',Won:'badge-green',Lost:'badge-red',Draft:'badge-gray',Sent:'badge-blue',Accepted:'badge-green',Rejected:'badge-red'};
+  return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+}
+function priorityBadge(p) {
+  const m={Normal:'badge-gray',High:'badge-amber',Urgent:'badge-red'};
+  return `<span class="badge ${m[p]||'badge-gray'}">${p}</span>`;
+}
+function orderStatusBadge(s) {
+  const m={Confirmed:'badge-blue',Processing:'badge-amber',Shipped:'badge-purple',Delivered:'badge-green',Cancelled:'badge-red'};
+  return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+}
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function deleteRecord(k,id,cb) {
+  if(!confirm('Delete this record?')) return;
+  DB.delete(k,id); cb?.(); toast('Deleted');
+}
+function logActivity(icon,text,color) {
+  const acts = DB.get('activity');
+  acts.unshift({icon,text,time:new Date().toISOString(),color});
+  DB.set('activity',acts.slice(0,50));
+}
+function updateBadges() {
+  const newEnqs = DB.get('enquiries').filter(e=>e.status==='New').length;
+  const badge   = document.getElementById('badge-enquiries');
+  if(badge) { badge.textContent=newEnqs; badge.style.display=newEnqs?'':'none'; }
+}
+function refreshCustomerSelects() {
+  const custs = DB.get('customers');
+  const opts  = '<option value="">— Select Customer —</option>'+custs.map(c=>`<option value="${c.name}">${c.name} — ${c.company}</option>`).join('');
+  ['quot-customer','ord-customer'].forEach(id=>{ const el=document.getElementById(id); if(el)el.innerHTML=opts; });
+}
+function refreshProductSelects() {
+  const prods = DB.get('products');
+  const opts  = '<option value="">— Select Product —</option>'+prods.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  ['ord-product'].forEach(id=>{ const el=document.getElementById(id); if(el)el.innerHTML=opts; });
+}
+function openQuickAdd() {
+  const active = document.querySelector('.nav-item.active')?.dataset?.page;
+  if(active==='enquiries')   openModal('enqModal');
+  else if(active==='customers') openModal('custModal');
+  else if(active==='orders')  openModal('orderModal');
+  else if(active==='inventory') openModal('stockModal');
+  else if(active==='products') openModal('prodModal');
+  else if(active==='bom')     openModal('bomModal');
+  else if(active==='suppliers') openModal('supModal');
+  else if(active==='quotations') openModal('quotModal');
+  else openModal('enqModal');
+}
+function exportData() {
+  const active = document.querySelector('.nav-item.active')?.dataset?.page||'dashboard';
+  const map = {enquiries:'enquiries',customers:'customers',orders:'orders',inventory:'inventory',products:'products',suppliers:'suppliers'};
+  const key = map[active];
+  if(!key) return toast('Export not available for this page','error');
+  const data = DB.get(key);
+  if(!data.length) return toast('No data to export','error');
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,key);
+  XLSX.writeFile(wb,'AC_'+key+'_'+new Date().toISOString().split('T')[0]+'.xlsx');
+  toast('Exported to Excel');
+}
+function toast(msg,type='success') {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span class="toast-icon">${type==='error'?'❌':'✅'}</span><span>${msg}</span>`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),400); },3500);
+}
+function openQuotModal() {
+  refreshCustomerSelects();
+  addQuotLine();
+  openModal('quotModal');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o)o.classList.remove('open'); });
+});
+// Esc to close
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(o=>o.classList.remove('open')); });
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+seedIfEmpty();
+navigate('dashboard');
+updateBadges();
+    </script>
+</body>
+</html>
